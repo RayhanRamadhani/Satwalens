@@ -1,0 +1,12 @@
+{
+  "cat":       {"name_id": "Kucing",     "eats_plants": false, "eats_meat": true,  "main_food": "ikan dan daging"},
+  "chicken":   {"name_id": "Ayam",       "eats_plants": true,  "eats_meat": true,  "main_food": "biji-bijian dan serangga kecil"},
+  "cow":       {"name_id": "Sapi",       "eats_plants": true,  "eats_meat": false, "main_food": "rumput"},
+  "dog":       {"name_id": "Anjing",     "eats_plants": true,  "eats_meat": true,  "main_food": "daging dan makanan campuran"},
+  "elephant":  {"name_id": "Gajah",      "eats_plants": true,  "eats_meat": false, "main_food": "rumput, daun, dan buah"},
+  "horse":     {"name_id": "Kuda",       "eats_plants": true,  "eats_meat": false, "main_food": "rumput dan jerami"},
+  "sheep":     {"name_id": "Domba",      "eats_plants": true,  "eats_meat": false, "main_food": "rumput"},
+  "spider":    {"name_id": "Laba-laba",  "eats_plants": false, "eats_meat": true,  "main_food": "serangga"},
+  "butterfly": {"name_id": "Kupu-kupu",  "eats_plants": true,  "eats_meat": false, "main_food": "nektar bunga"},
+  "squirrel":  {"name_id": "Tupai",      "eats_plants": true,  "eats_meat": false, "main_food": "kacang dan buah"}
+}

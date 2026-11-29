@@ -62,9 +62,15 @@ class PhotoCubit extends Cubit<PhotoState> {
   Future<void> pick(ImageSource source) async {
     final x = await _picker.pickImage(source: source);
     if (x == null) return;
+    await processFile(x.path);
+  }
+
+  void reset() => emit(const PhotoState());
+
+  Future<void> processFile(String path) async {
     emit(const PhotoState(loading: true));
     try {
-      final (bytes, w, h) = await _normalize(x.path);
+      final (bytes, w, h) = await _normalize(path);
       final file = File(
           '${Directory.systemTemp.path}/satwalens_${DateTime.now().millisecondsSinceEpoch}.jpg');
       await file.writeAsBytes(bytes);

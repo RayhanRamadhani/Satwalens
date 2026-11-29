@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'core/di.dart';
-import 'features/scan/presentation/pages/home_page.dart';
+import 'core/theme/app_theme.dart';
+import 'features/scan/presentation/pages/splash_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +14,7 @@ Future<void> main() async {
     await setupDi();
   } catch (e) {
     runApp(MaterialApp(
+      theme: AppTheme.light,
       home: Scaffold(
         body: Padding(
           padding: const EdgeInsets.all(24),
@@ -31,7 +33,8 @@ class SatwaLensApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'SatwaLens',
-        theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
-        home: const HomePage(),
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        home: const SplashPage(),
       );
 }

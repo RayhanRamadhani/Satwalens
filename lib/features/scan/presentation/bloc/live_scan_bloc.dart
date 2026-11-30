@@ -42,9 +42,11 @@ class LiveScanState extends Equatable {
 }
 
 class _Track {
-  _Track(this.id, this.firstSeen);
+  _Track(this.id, this.firstSeen, this.lastBox) : lastSeen = firstSeen;
   final int id;
   final DateTime firstSeen;
+  DateTime lastSeen;
+  Rect lastBox;
   DateTime lastAttempt = DateTime.fromMillisecondsSinceEpoch(0);
   final List<List<double>> probs = [];
   int attempts = 0;
@@ -80,22 +82,48 @@ class LiveScanBloc extends Bloc<LiveScanEvent, LiveScanState> {
       final upright = swap ? Size(h, w) : Size(w, h);
 
       final now = DateTime.now();
-      final seen = <int>{};
-      final boxes = <int, Rect>{};
+      final touched = <_Track>{};
       img.Image? raw;
       var classifiedThisFrame = false;
       var n = 0;
 
       for (final o in objects) {
         n++;
-        final id = o.trackingId ?? -n;
-        seen.add(id);
-        final t = _tracks.putIfAbsent(id, () => _Track(id, now));
-        boxes[id] = o.boundingBox;
+        final key = o.trackingId ?? -n;
+        var t = _tracks[key];
 
+        if (t == null) {
+          // trackingId ML Kit bisa berubah saat kamera bergoyang/objek bergerak.
+          // Cari track lama yang posisinya tumpang tindih supaya label & riwayat
+          // klasifikasi tidak hilang hanya karena id berganti.
+          _Track? best;
+          var bestIou = AppConfig.reassocIou;
+          for (final cand in _tracks.values) {
+            if (touched.contains(cand)) continue;
+            final iou = _iou(cand.lastBox, o.boundingBox);
+            if (iou > bestIou) {
+              bestIou = iou;
+              best = cand;
+            }
+          }
+          if (best != null) {
+            _tracks.removeWhere((_, v) => identical(v, best));
+            t = best;
+          } else {
+            t = _Track(key, now, o.boundingBox);
+          }
+          _tracks[key] = t;
+        }
+
+        touched.add(t);
+        t.lastSeen = now;
+        t.lastBox = o.boundingBox;
+
+        final retryOk = !t.failed ||
+            now.difference(t.lastAttempt) >= AppConfig.retryGap;
         final canTry = !classifiedThisFrame &&
             t.label == null &&
-            !t.failed &&
+            retryOk &&
             now.difference(t.firstSeen) >= AppConfig.stableDuration &&
             now.difference(t.lastAttempt) >= AppConfig.attemptGap;
         if (!canTry) continue;
@@ -104,6 +132,13 @@ class LiveScanBloc extends Bloc<LiveScanEvent, LiveScanState> {
         if (raw == null) continue;
         final crop = cropUpright(raw, e.rotationDeg, o.boundingBox);
         if (crop == null) continue;
+
+        if (t.failed) {
+          // Cooldown gagal sudah lewat: mulai lagi dari rata-rata baru.
+          t.failed = false;
+          t.probs.clear();
+          t.attempts = 0;
+        }
 
         classifiedThisFrame = true;
         t.lastAttempt = now;
@@ -126,11 +161,13 @@ class LiveScanBloc extends Bloc<LiveScanEvent, LiveScanState> {
         }
       }
 
-      _tracks.removeWhere((id, _) => !seen.contains(id));
+      // Jangan langsung buang track saat objek hilang 1 frame: beri masa tenggang.
+      _tracks.removeWhere((_, t) =>
+          !touched.contains(t) &&
+          now.difference(t.lastSeen) > AppConfig.trackGrace);
 
       final detections = <Detection>[
-        for (final entry in boxes.entries)
-          _toDetection(_tracks[entry.key]!, entry.value),
+        for (final t in _tracks.values) _toDetection(t, t.lastBox),
       ];
       emit(LiveScanState(
         detections: detections,
@@ -141,6 +178,14 @@ class LiveScanBloc extends Bloc<LiveScanEvent, LiveScanState> {
       debugPrint('[SatwaLens] frame error: $err\n$st');
       emit(LiveScanState(error: '$err'));
     }
+  }
+
+  double _iou(Rect a, Rect b) {
+    final inter = a.intersect(b);
+    if (inter.width <= 0 || inter.height <= 0) return 0;
+    final interArea = inter.width * inter.height;
+    final union = a.width * a.height + b.width * b.height - interArea;
+    return union <= 0 ? 0 : interArea / union;
   }
 
   Detection _toDetection(_Track t, Rect box) {

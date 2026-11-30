@@ -165,6 +165,36 @@ class _OverlayPainter extends CustomPainter {
           ..strokeWidth = 1.5,
       );
       tp.paint(canvas, Offset(bg.left + 9, bg.top + 5));
+
+      // Badge ID track di pojok kiri bawah dalam kotak.
+      final idTp = TextPainter(
+        text: TextSpan(
+          text: 'ID ${d.id}',
+          style: const TextStyle(
+              color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+      const idPadX = 6.0;
+      const idPadY = 3.0;
+      final idW = idTp.width + idPadX * 2;
+      final idH = idTp.height + idPadY * 2;
+      final idTop = math.max(r.top + 6, r.bottom - idH - 6);
+      final idBg = Rect.fromLTWH(r.left + 6, idTop, idW, idH);
+
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(idBg, const Radius.circular(7)),
+        Paint()..color = AppColors.darkCameraBg.withValues(alpha: 0.85),
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(idBg, const Radius.circular(7)),
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
+      );
+      idTp.paint(canvas, Offset(idBg.left + idPadX, idBg.top + idPadY));
     }
   }
 

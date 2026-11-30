@@ -51,12 +51,31 @@ img.Image _nv21ToImage(Uint8List d, int w, int h) {
 
 int _clamp(double v) => v < 0 ? 0 : (v > 255 ? 255 : v.round());
 
-/// Putar frame sensor ke orientasi tegak, lalu crop sesuai kotak ML Kit.
+/// Crop di koordinat sensor lebih dulu, baru putar crop kecilnya.
+/// Jauh lebih murah daripada merotasi seluruh frame setiap kali klasifikasi.
 img.Image? cropUpright(img.Image raw, int rotationDeg, Rect box,
     {double margin = 0.1}) {
-  final upright =
-      rotationDeg == 0 ? raw : img.copyRotate(raw, angle: rotationDeg);
-  return cropRect(upright, box, margin: margin);
+  final rot = ((rotationDeg % 360) + 360) % 360;
+  final sensorBox = _uprightBoxToSensor(
+      raw.width.toDouble(), raw.height.toDouble(), rot, box);
+  final crop = cropRect(raw, sensorBox, margin: margin);
+  if (crop == null) return null;
+  return rot == 0 ? crop : img.copyRotate(crop, angle: rot);
+}
+
+/// Petakan kotak di gambar tegak (hasil rotasi) kembali ke koordinat sensor.
+/// Arah rotasi mengikuti `img.copyRotate` (sudut positif = searah jarum jam).
+Rect _uprightBoxToSensor(double w, double h, int rot, Rect b) {
+  switch (rot) {
+    case 90:
+      return Rect.fromLTRB(b.top, h - b.right, b.bottom, h - b.left);
+    case 180:
+      return Rect.fromLTRB(w - b.right, h - b.bottom, w - b.left, h - b.top);
+    case 270:
+      return Rect.fromLTRB(w - b.bottom, b.left, w - b.top, b.right);
+    default:
+      return b;
+  }
 }
 
 /// Crop dengan margin; null bila terlalu kecil.

@@ -1,0 +1,83 @@
+W/PipelineManager(17844): Pipeline is reset.
+I/PipelineManager(17844): Fetching acceleration allowlist
+D/AccelerationAllowlist(17844): fetchAccelerationAllowlist
+D/AccelerationAllowlist(17844): Cached copy available, not calling the server
+D/TransportRuntime.SQLiteEventStore(17844): Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+D/TransportRuntime.JobInfoScheduler(17844): Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+I/ample.satwalens(17844): Background young concurrent mark compact GC freed 596KB AllocSpace bytes, 20(7472KB) LOS objects, 39% free, 8612KB/13MB, paused 115us,7.284ms total 31.434ms
+D/TransportRuntime.SQLiteEventStore(17844): Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+D/TransportRuntime.JobInfoScheduler(17844): Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+W/native  (17844): W0000 00:00:1796042419.620233   18220 motion_analysis_calculator.cc:387] No input video header found. Downstream calculators expecting video headers are likely to fail.
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+I/tflite  (17844): Replacing 85 out of 87 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 5 partitions for the whole graph.
+I/native  (17844): I0000 00:00:1796042419.647643   18219 mobile_ssd_tflite_client.cc:216] Model initialized: input_size: 110592, output_locations_size: 30600, preprocessing mean value: 127.5, preprocessing std value: 127.5, inference type: 2
+I/native  (17844): I0000 00:00:1796042419.647876   18219 mobile_ssd_calculator.cc:74] Succeeded in initializing SSD MobileObjectLocalizerV3_1TfLiteClient
+W/native  (17844): W0000 00:00:1796042419.650247   18222 motion_analysis_calculator.cc:830] Requested image format in RegionFlowComputation does not match video stream format. Overriding.
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/TransportRuntime.SQLiteEventStore(17844): Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+D/TransportRuntime.JobInfoScheduler(17844): Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+I/ample.satwalens(17844): Background concurrent mark compact GC freed 912KB AllocSpace bytes, 17(6096KB) LOS objects, 49% free, 11MB/22MB, paused 513us,9.814ms total 91.158ms
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+I/native  (17844): I0000 00:00:1796042419.830256   18220 tracking.cc:3482] no history. confidence : 1.0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+I/native  (17844): I0000 00:00:1796042419.961034   18222 tracking.cc:3482] no history. confidence : 1.0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+Another exception was thrown: A RenderFlex overflowed by 8.1 pixels on the right.
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+W/PipelineManager(17844): Pipeline is reset.
+I/PipelineManager(17844): Fetching acceleration allowlist
+D/AccelerationAllowlist(17844): fetchAccelerationAllowlist
+D/TransportRuntime.SQLiteEventStore(17844): Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+D/AccelerationAllowlist(17844): Cached copy available, not calling the server
+D/TransportRuntime.JobInfoScheduler(17844): Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+D/TransportRuntime.SQLiteEventStore(17844): Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/TransportRuntime.JobInfoScheduler(17844): Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+W/native  (17844): W0000 00:00:1796042420.640095   18226 motion_analysis_calculator.cc:387] No input video header found. Downstream calculators expecting video headers are likely to fail.
+I/tflite  (17844): Replacing 85 out of 87 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 5 partitions for the whole graph.
+I/native  (17844): I0000 00:00:1796042420.658295   18225 mobile_ssd_tflite_client.cc:216] Model initialized: input_size: 110592, output_locations_size: 30600, preprocessing mean value: 127.5, preprocessing std value: 127.5, inference type: 2
+I/native  (17844): I0000 00:00:1796042420.658448   18225 mobile_ssd_calculator.cc:74] Succeeded in initializing SSD MobileObjectLocalizerV3_1TfLiteClient
+W/native  (17844): W0000 00:00:1796042420.660456   18229 motion_analysis_calculator.cc:830] Requested image format in RegionFlowComputation does not match video stream format. Overriding.
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+I/native  (17844): I0000 00:00:1796042420.773483   18227 tracking.cc:3482] no history. confidence : 1.0
+I/native  (17844): I0000 00:00:1796042420.773855   18227 tracking.cc:3482] no history. confidence : 1.0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+I/ample.satwalens(17844): Background young concurrent mark compact GC freed 348KB AllocSpace bytes, 14(4424KB) LOS objects, 42% free, 7584KB/12MB, paused 171us,8.353ms total 35.853ms
+W/native  (17844): W0000 00:00:1796042420.863994   18228 tracking.cc:1592] Tracking error at 1 status : BOX_NO_FEATURES
+I/native  (17844): I0000 00:00:1796042420.864222   18228 box_tracker_calculator.cc:1689] lost track. pushed failed id: 1
+W/native  (17844): W0000 00:00:1796042420.864334   18228 tracking.cc:1592] Tracking error at 1 status : BOX_NO_FEATURES
+I/native  (17844): I0000 00:00:1796042420.864377   18228 box_tracker_calculator.cc:1689] lost track. pushed failed id: 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+W/native  (17844): W0000 00:00:1796042420.990195   18229 box_tracker_calculator.cc:1727] Received start pos timestamp 1314243669000, beyond current timestamp. track_timestamps_ size: 3. Starting to track once frame arrives.
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0
+I/native  (17844): I0000 00:00:1796042421.586174   18227 motion_analysis_calculator.cc:652] Analyzed frame 12
+D/CameraMetadataJV(17844): mPackageName: com.example.satwalens, mCameraId = 0

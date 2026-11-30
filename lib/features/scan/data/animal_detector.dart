@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:ui' show Size;
 
 import 'package:camera/camera.dart';
-import 'package:google_mlkit_commons/google_mlkit_commons.dart';
 import 'package:google_mlkit_object_detection/google_mlkit_object_detection.dart';
 
 /// ML Kit dipakai hanya untuk kotak + trackingId (classifyObjects: false).

@@ -32,9 +32,9 @@ class _SplashPageState extends State<SplashPage>
     _timer?.cancel();
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => const LiveCameraPage(),
+        pageBuilder: (_, _, _) => const LiveCameraPage(),
         transitionDuration: const Duration(milliseconds: 250),
-        transitionsBuilder: (_, anim, __, child) =>
+        transitionsBuilder: (_, anim, _, child) =>
             FadeTransition(opacity: anim, child: child),
       ),
     );

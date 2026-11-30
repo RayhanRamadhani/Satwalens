@@ -47,6 +47,7 @@ class _Track {
   final DateTime firstSeen;
   DateTime lastSeen;
   Rect lastBox;
+  int? trackingId;
   DateTime lastAttempt = DateTime.fromMillisecondsSinceEpoch(0);
   final List<List<double>> probs = [];
   int attempts = 0;
@@ -118,6 +119,7 @@ class LiveScanBloc extends Bloc<LiveScanEvent, LiveScanState> {
         touched.add(t);
         t.lastSeen = now;
         t.lastBox = o.boundingBox;
+        t.trackingId = o.trackingId;
 
         final retryOk = !t.failed ||
             now.difference(t.lastAttempt) >= AppConfig.retryGap;
@@ -199,6 +201,7 @@ class LiveScanBloc extends Bloc<LiveScanEvent, LiveScanState> {
       rawLabel: t.label,
       confidence: t.confidence,
       info: t.label == null ? null : _info.lookup(t.label!),
+      trackingId: t.trackingId,
     );
   }
 }

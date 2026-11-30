@@ -1,0 +1,172 @@
+{
+  "cat": {
+    "name_id": "Kucing",
+    "emoji": "🐱",
+    "scientific_name": "Felis catus",
+    "eats_plants": false,
+    "eats_meat": true,
+    "main_food": "Ikan & Daging",
+    "habitat": "Sekitar Rumah",
+    "lifespan": "12 – 18 Tahun",
+    "weight": "3,5 – 5,5 Kg",
+    "fun_fact": "Kucing punya kumis peka untuk merasakan benda di gelap dan bisa melompat tinggi dengan sangat lincah!",
+    "similar": [
+      {"key": "dog", "score": 92},
+      {"key": "squirrel", "score": 78},
+      {"key": "chicken", "score": 65}
+    ]
+  },
+  "chicken": {
+    "name_id": "Ayam",
+    "emoji": "🐔",
+    "scientific_name": "Gallus gallus domesticus",
+    "eats_plants": true,
+    "eats_meat": true,
+    "main_food": "Biji & Serangga",
+    "habitat": "Peternakan",
+    "lifespan": "5 – 10 Tahun",
+    "weight": "1,5 – 3,5 Kg",
+    "fun_fact": "Ayam suka mengais tanah dengan kakinya untuk mencari biji-bijian dan cacing kecil yang lezat!",
+    "similar": [
+      {"key": "butterfly", "score": 74},
+      {"key": "sheep", "score": 70},
+      {"key": "squirrel", "score": 68}
+    ]
+  },
+  "cow": {
+    "name_id": "Sapi",
+    "emoji": "🐄",
+    "scientific_name": "Bos taurus",
+    "eats_plants": true,
+    "eats_meat": false,
+    "main_food": "Rumput Segar",
+    "habitat": "Padang Rumput",
+    "lifespan": "15 – 20 Tahun",
+    "weight": "400 – 800 Kg",
+    "fun_fact": "Sapi punya empat bagian lambung untuk mencerna rumput dan menghasilkan susu yang sehat untuk anak!",
+    "similar": [
+      {"key": "sheep", "score": 95},
+      {"key": "horse", "score": 91},
+      {"key": "elephant", "score": 84}
+    ]
+  },
+  "dog": {
+    "name_id": "Anjing",
+    "emoji": "🐶",
+    "scientific_name": "Canis lupus familiaris",
+    "eats_plants": true,
+    "eats_meat": true,
+    "main_food": "Daging & Makanan",
+    "habitat": "Sekitar Rumah",
+    "lifespan": "10 – 14 Tahun",
+    "weight": "5 – 35 Kg",
+    "fun_fact": "Anjing memiliki penciuman yang sangat tajam dan suka menggoyangkan ekornya saat merasa gembira!",
+    "similar": [
+      {"key": "cat", "score": 92},
+      {"key": "horse", "score": 76},
+      {"key": "sheep", "score": 71}
+    ]
+  },
+  "elephant": {
+    "name_id": "Gajah",
+    "emoji": "🐘",
+    "scientific_name": "Elephas maximus",
+    "eats_plants": true,
+    "eats_meat": false,
+    "main_food": "Daun, Rumput & Buah",
+    "habitat": "Hutan & Sabana",
+    "lifespan": "50 – 70 Tahun",
+    "weight": "2.500 – 5.000 Kg",
+    "fun_fact": "Gajah menggunakan belalainya yang panjang untuk mengambil makanan, minum air, dan menyapa teman!",
+    "similar": [
+      {"key": "cow", "score": 84},
+      {"key": "horse", "score": 81},
+      {"key": "sheep", "score": 79}
+    ]
+  },
+  "horse": {
+    "name_id": "Kuda",
+    "emoji": "🐴",
+    "scientific_name": "Equus ferus caballus",
+    "eats_plants": true,
+    "eats_meat": false,
+    "main_food": "Rumput & Jerami",
+    "habitat": "Padang Rumput",
+    "lifespan": "25 – 30 Tahun",
+    "weight": "380 – 550 Kg",
+    "fun_fact": "Kuda bisa berlari sangat cepat dengan kaki kuatnya dan bahkan bisa tidur sambil berdiri!",
+    "similar": [
+      {"key": "cow", "score": 91},
+      {"key": "sheep", "score": 88},
+      {"key": "elephant", "score": 81}
+    ]
+  },
+  "sheep": {
+    "name_id": "Domba",
+    "emoji": "🐑",
+    "scientific_name": "Ovis aries",
+    "eats_plants": true,
+    "eats_meat": false,
+    "main_food": "Rumput Segar",
+    "habitat": "Padang Rumput",
+    "lifespan": "10 – 12 Tahun",
+    "weight": "45 – 100 Kg",
+    "fun_fact": "Domba memiliki bulu tebal dan lembut bernama wol yang menjaga tubuhnya tetap hangat!",
+    "similar": [
+      {"key": "cow", "score": 95},
+      {"key": "horse", "score": 88},
+      {"key": "squirrel", "score": 76}
+    ]
+  },
+  "spider": {
+    "name_id": "Laba-laba",
+    "emoji": "🕷️",
+    "scientific_name": "Araneae",
+    "eats_plants": false,
+    "eats_meat": true,
+    "main_food": "Serangga Kecil",
+    "habitat": "Taman & Pohon",
+    "lifespan": "1 – 2 Tahun",
+    "weight": "0,001 – 0,05 Kg",
+    "fun_fact": "Laba-laba memiliki delapan kaki dan pandai membuat jaring sutra yang indah untuk menangkap serangga!",
+    "similar": [
+      {"key": "butterfly", "score": 82},
+      {"key": "cat", "score": 68},
+      {"key": "chicken", "score": 64}
+    ]
+  },
+  "butterfly": {
+    "name_id": "Kupu-kupu",
+    "emoji": "🦋",
+    "scientific_name": "Rhopalocera",
+    "eats_plants": true,
+    "eats_meat": false,
+    "main_food": "Nektar Bunga",
+    "habitat": "Taman Bunga",
+    "lifespan": "2 – 4 Minggu",
+    "weight": "0,0005 Kg",
+    "fun_fact": "Kupu-kupu mengisap nektar manis dari bunga dengan belalai tipisnya dan merasakan rasa lewat kakinya!",
+    "similar": [
+      {"key": "spider", "score": 82},
+      {"key": "squirrel", "score": 75},
+      {"key": "chicken", "score": 74}
+    ]
+  },
+  "squirrel": {
+    "name_id": "Tupai",
+    "emoji": "🐿️",
+    "scientific_name": "Sciuridae",
+    "eats_plants": true,
+    "eats_meat": false,
+    "main_food": "Kacang & Buah",
+    "habitat": "Pepohonan",
+    "lifespan": "6 – 12 Tahun",
+    "weight": "0,3 – 0,6 Kg",
+    "fun_fact": "Tupai bersembunyi di dahan pohon dan suka menyimpan kacang sebagai persediaan makanan di sarangnya!",
+    "similar": [
+      {"key": "sheep", "score": 76},
+      {"key": "butterfly", "score": 75},
+      {"key": "cat", "score": 78}
+    ]
+  }
+}

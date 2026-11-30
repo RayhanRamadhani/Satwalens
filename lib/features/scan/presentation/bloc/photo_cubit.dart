@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:typed_data';
 import 'dart:ui' show Rect, Size;
 
 import 'package:equatable/equatable.dart';

@@ -62,4 +62,10 @@ class AnimalInfoRepository extends ChangeNotifier {
     );
     notifyListeners();
   }
+
+  void removeFromCollection(String key) {
+    if (_collection.remove(key) != null) {
+      notifyListeners();
+    }
+  }
 }

@@ -1,7 +1,7 @@
 enum InputScale { raw0to255, zeroToOne, minusOneToOne }
 
 class AppConfig {
-  static const modelAsset = 'assets/models/animal_classifier.tflite';
+  static const modelAsset = 'assets/models/mobilenetv3_animals10.tflite';
   static const labelsAsset = 'assets/models/labels.txt';
   static const animalsAsset = 'assets/animals.json';
 

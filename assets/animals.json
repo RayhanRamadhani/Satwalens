@@ -12,19 +12,19 @@
     "fun_fact": "Kupu-kupu mengisap nektar manis dari bunga dengan belalai tipisnya dan merasakan rasa lewat kakinya!",
     "similar": [
       {
-        "key": "squirrel",
+        "key": "cat",
         "score": 33
       },
       {
-        "key": "elephant",
-        "score": 17
+        "key": "chicken",
+        "score": 33
       },
       {
-        "key": "zebra",
+        "key": "dog",
         "score": 17
       }
     ],
-    "diet": "Herbivora",
+    "diet": "Karnivora",
     "taxonomy": {
       "class": "Insecta",
       "order": "Lepidoptera",
@@ -45,15 +45,15 @@
     "fun_fact": "Kucing punya kumis peka untuk merasakan benda di gelap dan bisa melompat tinggi dengan sangat lincah!",
     "similar": [
       {
+        "key": "dog",
+        "score": 67
+      },
+      {
+        "key": "chicken",
+        "score": 50
+      },
+      {
         "key": "lion",
-        "score": 50
-      },
-      {
-        "key": "tiger",
-        "score": 50
-      },
-      {
-        "key": "leopard",
         "score": 50
       }
     ],
@@ -78,19 +78,19 @@
     "fun_fact": "Ayam suka mengais tanah dengan kakinya untuk mencari biji-bijian dan cacing kecil yang lezat!",
     "similar": [
       {
+        "key": "cat",
+        "score": 50
+      },
+      {
+        "key": "butterfly",
+        "score": 33
+      },
+      {
         "key": "dog",
         "score": 33
-      },
-      {
-        "key": "raven",
-        "score": 33
-      },
-      {
-        "key": "raccoon",
-        "score": 17
       }
     ],
-    "diet": "Omnivora",
+    "diet": "Karnivora",
     "taxonomy": {
       "class": "Aves",
       "order": "Galliformes",
@@ -137,26 +137,26 @@
     "scientific_name": "Canis lupus",
     "eats_plants": true,
     "eats_meat": true,
-    "main_food": "Daging & Makanan",
+    "main_food": "Daging & Biji-bijian",
     "habitat": "Sekitar Rumah",
     "lifespan": "10 – 14 Tahun",
     "weight": "5 – 35 Kg",
     "fun_fact": "Anjing memiliki penciuman yang sangat tajam dan suka menggoyangkan ekornya saat merasa gembira!",
     "similar": [
       {
-        "key": "red_fox",
+        "key": "cat",
         "score": 67
       },
       {
-        "key": "badger",
+        "key": "leopard",
         "score": 50
       },
       {
-        "key": "chicken",
-        "score": 33
+        "key": "cheetah",
+        "score": 50
       }
     ],
-    "diet": "Omnivora",
+    "diet": "Karnivora",
     "taxonomy": {
       "class": "Mammalia",
       "order": "Carnivora",
@@ -177,7 +177,7 @@
     "fun_fact": "Gajah menggunakan belalainya yang panjang untuk mengambil makanan, minum air, dan menyapa teman!",
     "similar": [
       {
-        "key": "moose",
+        "key": "brown_bear",
         "score": 67
       },
       {
@@ -185,11 +185,11 @@
         "score": 50
       },
       {
-        "key": "zebra",
+        "key": "white_tailed_deer",
         "score": 50
       }
     ],
-    "diet": "Herbivora",
+    "diet": "Omnivora",
     "taxonomy": {
       "class": "Mammalia",
       "order": "Proboscidea",
@@ -276,7 +276,7 @@
     "fun_fact": "Laba-laba memiliki delapan kaki dan pandai membuat jaring sutra yang indah untuk menangkap serangga!",
     "similar": [
       {
-        "key": "cat",
+        "key": "squirrel",
         "score": 33
       },
       {
@@ -284,11 +284,11 @@
         "score": 33
       },
       {
-        "key": "lion",
-        "score": 17
+        "key": "raccoon",
+        "score": 33
       }
     ],
-    "diet": "Karnivora",
+    "diet": "Omnivora",
     "taxonomy": {
       "class": "Arachnida",
       "order": "Araneae",
@@ -301,27 +301,27 @@
     "emoji": "🐿️",
     "scientific_name": "Sciurus carolinensis",
     "eats_plants": true,
-    "eats_meat": false,
-    "main_food": "Kacang & Buah",
+    "eats_meat": true,
+    "main_food": "Kacang, Buah & Serangga",
     "habitat": "Pepohonan",
     "lifespan": "6 – 12 Tahun",
     "weight": "0,3 – 0,6 Kg",
-    "fun_fact": "Tupai bersembunyi di dahan pohon dan suka menyimpan kacang sebagai persediaan makanan di sarangnya!",
+    "fun_fact": "Tupai bersembunyi di dahan pohon dan suka menyimpan kacang serta serangga kecil sebagai persediaan makanan!",
     "similar": [
       {
-        "key": "elephant",
-        "score": 50
+        "key": "raccoon",
+        "score": 67
       },
       {
-        "key": "white_tailed_deer",
-        "score": 50
+        "key": "skunk",
+        "score": 67
       },
       {
-        "key": "moose",
-        "score": 50
+        "key": "opossum",
+        "score": 67
       }
     ],
-    "diet": "Herbivora",
+    "diet": "Omnivora",
     "taxonomy": {
       "class": "Mammalia",
       "order": "Rodentia",
@@ -507,19 +507,19 @@
     "fun_fact": "Elang botak sebenarnya tidak botak, kepalanya berbulu putih, dan matanya bisa melihat ikan dari jarak yang sangat jauh!",
     "similar": [
       {
+        "key": "raven",
+        "score": 50
+      },
+      {
         "key": "spider",
         "score": 33
       },
       {
-        "key": "nile_crocodile",
+        "key": "squirrel",
         "score": 33
-      },
-      {
-        "key": "cat",
-        "score": 17
       }
     ],
-    "diet": "Karnivora",
+    "diet": "Omnivora",
     "taxonomy": {
       "class": "Aves",
       "order": "Accipitriformes",
@@ -540,24 +540,24 @@
     "fun_fact": "Buaya nil bisa menahan napas di dalam air sampai puluhan menit dan menjaga telurnya dengan sangat hati-hati!",
     "similar": [
       {
-        "key": "lion",
+        "key": "hippo",
+        "score": 50
+      },
+      {
+        "key": "orca",
         "score": 33
       },
       {
-        "key": "tiger",
-        "score": 33
-      },
-      {
-        "key": "bald_eagle",
+        "key": "zebra",
         "score": 33
       }
     ],
-    "diet": "Karnivora",
+    "diet": "Herbivora",
     "taxonomy": {
-      "class": "Crocodylia",
-      "order": "Crocodylidae",
-      "family": "Crocodylus",
-      "source": "TreeOfLife-200M"
+      "class": "Reptilia",
+      "order": "Crocodylia",
+      "family": "Crocodylidae",
+      "source": "TreeOfLife-200M (rank reptil disesuaikan)"
     }
   },
   "komodo_dragon": {
@@ -568,7 +568,7 @@
     "eats_meat": true,
     "main_food": "Rusa, Babi & Bangkai",
     "habitat": "Pulau Kering Indonesia",
-    "lifespan": "sekitar 30 Tahun",
+    "lifespan": "25 – 30 Tahun",
     "weight": "70 – 90 Kg",
     "fun_fact": "Komodo adalah kadal terbesar di dunia dan hanya hidup liar di beberapa pulau di Indonesia!",
     "similar": [
@@ -587,10 +587,10 @@
     ],
     "diet": "Karnivora",
     "taxonomy": {
-      "class": "Squamata",
-      "order": "Varanidae",
-      "family": "Varanus",
-      "source": "TreeOfLife-200M"
+      "class": "Reptilia",
+      "order": "Squamata",
+      "family": "Varanidae",
+      "source": "TreeOfLife-200M (rank reptil disesuaikan)"
     }
   },
   "orca": {
@@ -606,19 +606,19 @@
     "fun_fact": "Paus orca sebenarnya anggota keluarga lumba-lumba, dan berburu bersama kelompok keluarganya!",
     "similar": [
       {
-        "key": "lion",
+        "key": "zebra",
         "score": 50
       },
       {
-        "key": "tiger",
+        "key": "hippo",
         "score": 50
       },
       {
-        "key": "harbor_seal",
+        "key": "black_rhino",
         "score": 50
       }
     ],
-    "diet": "Karnivora",
+    "diet": "Herbivora",
     "taxonomy": {
       "class": "Mammalia",
       "order": "Cetacea",
@@ -804,19 +804,19 @@
     "fun_fact": "Rusa ekor putih mengangkat ekornya yang putih sebagai tanda bahaya agar kawanannya waspada!",
     "similar": [
       {
-        "key": "moose",
-        "score": 83
-      },
-      {
         "key": "koala",
         "score": 67
       },
       {
-        "key": "elephant",
-        "score": 50
+        "key": "red_fox",
+        "score": 67
+      },
+      {
+        "key": "badger",
+        "score": 67
       }
     ],
-    "diet": "Herbivora",
+    "diet": "Omnivora",
     "taxonomy": {
       "class": "Mammalia",
       "order": "Artiodactyla",
@@ -837,15 +837,15 @@
     "fun_fact": "Moose adalah rusa terbesar di dunia, dan tanduk lebar si jantan tumbuh baru setiap tahun!",
     "similar": [
       {
-        "key": "white_tailed_deer",
-        "score": 83
-      },
-      {
-        "key": "elephant",
+        "key": "hippo",
         "score": 67
       },
       {
-        "key": "hippo",
+        "key": "african_buffalo",
+        "score": 67
+      },
+      {
+        "key": "wild_boar",
         "score": 67
       }
     ],
@@ -903,15 +903,15 @@
     "fun_fact": "Anak kanguru, yang disebut joey, tumbuh di dalam kantong induknya, dan kanguru bergerak dengan melompat memakai kaki belakangnya!",
     "similar": [
       {
-        "key": "koala",
-        "score": 67
-      },
-      {
         "key": "sheep",
         "score": 50
       },
       {
         "key": "zebra",
+        "score": 50
+      },
+      {
+        "key": "black_rhino",
         "score": 50
       }
     ],
@@ -973,15 +973,15 @@
         "score": 67
       },
       {
-        "key": "kangaroo",
+        "key": "red_fox",
         "score": 67
       },
       {
-        "key": "elephant",
-        "score": 50
+        "key": "badger",
+        "score": 67
       }
     ],
-    "diet": "Herbivora",
+    "diet": "Omnivora",
     "taxonomy": {
       "class": "Mammalia",
       "order": "Diprotodontia",
@@ -1002,15 +1002,15 @@
     "fun_fact": "Beruang cokelat gemar menangkap ikan salmon dan menumpuk lemak untuk tidur panjang di musim dingin!",
     "similar": [
       {
+        "key": "elephant",
+        "score": 67
+      },
+      {
         "key": "raccoon",
         "score": 67
       },
       {
         "key": "red_fox",
-        "score": 67
-      },
-      {
-        "key": "badger",
         "score": 67
       }
     ],
@@ -1039,11 +1039,11 @@
         "score": 83
       },
       {
-        "key": "brown_bear",
+        "key": "squirrel",
         "score": 67
       },
       {
-        "key": "red_fox",
+        "key": "brown_bear",
         "score": 67
       }
     ],
@@ -1068,19 +1068,19 @@
     "fun_fact": "Babi hutan mencari makan dengan menggali tanah memakai moncongnya yang kuat!",
     "similar": [
       {
-        "key": "red_fox",
+        "key": "moose",
         "score": 67
       },
       {
-        "key": "badger",
-        "score": 67
+        "key": "sheep",
+        "score": 50
       },
       {
-        "key": "chimpanzee",
-        "score": 67
+        "key": "hippo",
+        "score": 50
       }
     ],
-    "diet": "Omnivora",
+    "diet": "Herbivora",
     "taxonomy": {
       "class": "Mammalia",
       "order": "Artiodactyla",
@@ -1105,11 +1105,11 @@
         "score": 83
       },
       {
-        "key": "dog",
+        "key": "white_tailed_deer",
         "score": 67
       },
       {
-        "key": "brown_bear",
+        "key": "koala",
         "score": 67
       }
     ],
@@ -1138,11 +1138,11 @@
         "score": 83
       },
       {
-        "key": "brown_bear",
+        "key": "white_tailed_deer",
         "score": 67
       },
       {
-        "key": "raccoon",
+        "key": "koala",
         "score": 67
       }
     ],
@@ -1167,15 +1167,15 @@
     "fun_fact": "Simpanse bisa memakai ranting sebagai alat untuk mengambil rayap dari sarangnya!",
     "similar": [
       {
-        "key": "wild_boar",
+        "key": "white_tailed_deer",
+        "score": 67
+      },
+      {
+        "key": "koala",
         "score": 67
       },
       {
         "key": "red_fox",
-        "score": 67
-      },
-      {
-        "key": "badger",
         "score": 67
       }
     ],
@@ -1200,15 +1200,15 @@
     "fun_fact": "Gagak besar termasuk burung paling cerdas dan bisa memecahkan teka-teki sederhana!",
     "similar": [
       {
+        "key": "squirrel",
+        "score": 50
+      },
+      {
+        "key": "bald_eagle",
+        "score": 50
+      },
+      {
         "key": "raccoon",
-        "score": 50
-      },
-      {
-        "key": "skunk",
-        "score": 50
-      },
-      {
-        "key": "opossum",
         "score": 50
       }
     ],
@@ -1233,19 +1233,19 @@
     "fun_fact": "Burung unta adalah burung terbesar di dunia, tidak bisa terbang, tetapi bisa berlari sekitar 70 km per jam!",
     "similar": [
       {
-        "key": "brown_bear",
-        "score": 33
+        "key": "zebra",
+        "score": 50
       },
       {
-        "key": "raven",
-        "score": 33
+        "key": "black_rhino",
+        "score": 50
       },
       {
-        "key": "chicken",
-        "score": 17
+        "key": "african_buffalo",
+        "score": 50
       }
     ],
-    "diet": "Omnivora",
+    "diet": "Herbivora",
     "taxonomy": {
       "class": "Aves",
       "order": "Struthioniformes",
@@ -1270,11 +1270,11 @@
         "score": 83
       },
       {
-        "key": "brown_bear",
+        "key": "squirrel",
         "score": 67
       },
       {
-        "key": "red_fox",
+        "key": "brown_bear",
         "score": 67
       }
     ],
@@ -1299,16 +1299,16 @@
     "fun_fact": "Opossum virginia kadang pura-pura mati saat terancam untuk mengelabui pemangsa!",
     "similar": [
       {
+        "key": "squirrel",
+        "score": 67
+      },
+      {
         "key": "raccoon",
         "score": 67
       },
       {
         "key": "skunk",
         "score": 67
-      },
-      {
-        "key": "brown_bear",
-        "score": 50
       }
     ],
     "diet": "Omnivora",

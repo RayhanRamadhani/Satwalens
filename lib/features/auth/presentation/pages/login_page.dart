@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/app_theme.dart';
-import 'profile_page.dart';
-import 'register_page.dart';
+import '../../../scan/presentation/widgets/api_settings_fab.dart';
+import '../cubit/auth_cubit.dart';
+import '../cubit/auth_state.dart';
 import '../widgets/auth_widgets.dart';
+import 'register_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -17,7 +21,8 @@ class _LoginPageState extends State<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _rememberMe = true;
+  bool _submitting = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -26,20 +31,39 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _login() {
+  Future<void> _login() async {
+    if (_submitting) return;
     if (!_formKey.currentState!.validate()) return;
 
-    final email = _emailController.text.trim();
-    final name = email.split('@').first;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => ProfilePage(name: name, email: email),
-      ),
-    );
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      await context.read<AuthCubit>().login(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
+      if (!mounted) return;
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'Gagal masuk. Periksa koneksi lalu coba lagi.');
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final authState = context.watch<AuthCubit>().state;
+    final sessionMessage =
+        authState is AuthUnauthenticated ? authState.message : null;
+    final message = _error ?? sessionMessage;
+
     return Scaffold(
       backgroundColor: AppColors.creamBg,
       body: AuthPageBackground(
@@ -59,6 +83,23 @@ class _LoginPageState extends State<LoginPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: IconButton(
+                            tooltip: 'Pengaturan server',
+                            onPressed: _submitting
+                                ? null
+                                : () => showApiSettingsDialog(context),
+                            style: IconButton.styleFrom(
+                              foregroundColor: AppColors.textSlate,
+                              backgroundColor: AppColors.white,
+                              side: const BorderSide(
+                                color: AppColors.borderLight,
+                              ),
+                            ),
+                            icon: const Icon(Icons.settings_outlined),
+                          ),
+                        ),
                         AuthBrand(compact: compact),
                         SizedBox(height: compact ? 12 : 36),
                         const Text(
@@ -78,12 +119,17 @@ class _LoginPageState extends State<LoginPage> {
                             fontSize: 14,
                           ),
                         ),
+                        if (message != null) ...[
+                          SizedBox(height: compact ? 10 : 14),
+                          _AuthMessage(message: message),
+                        ],
                         SizedBox(height: compact ? 12 : 28),
                         TextFormField(
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
                           autofillHints: const [AutofillHints.email],
+                          enabled: !_submitting,
                           decoration: authInputDecoration(
                             label: 'Email',
                             hint: 'nama@email.com',
@@ -98,6 +144,7 @@ class _LoginPageState extends State<LoginPage> {
                           obscureText: _obscurePassword,
                           textInputAction: TextInputAction.done,
                           autofillHints: const [AutofillHints.password],
+                          enabled: !_submitting,
                           onFieldSubmitted: (_) => _login(),
                           decoration:
                               authInputDecoration(
@@ -131,7 +178,7 @@ class _LoginPageState extends State<LoginPage> {
                         SizedBox(
                           height: compact ? 50 : 54,
                           child: FilledButton(
-                            onPressed: _login,
+                            onPressed: _submitting ? null : _login,
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.greenDark,
                               foregroundColor: AppColors.white,
@@ -143,7 +190,16 @@ class _LoginPageState extends State<LoginPage> {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            child: const Text('Masuk'),
+                            child: _submitting
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.white,
+                                    ),
+                                  )
+                                : const Text('Masuk'),
                           ),
                         ),
                         SizedBox(height: compact ? 8 : 20),
@@ -159,11 +215,13 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                             ),
                             TextButton(
-                              onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const RegisterPage(),
-                                ),
-                              ),
+                              onPressed: _submitting
+                                  ? null
+                                  : () => Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => const RegisterPage(),
+                                        ),
+                                      ),
                               style: TextButton.styleFrom(
                                 foregroundColor: AppColors.greenText,
                                 padding: const EdgeInsets.symmetric(
@@ -205,43 +263,55 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _buildOptionsRow() {
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        SizedBox(
-          height: 42,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Checkbox(
-                value: _rememberMe,
-                activeColor: AppColors.greenDark,
-                visualDensity: VisualDensity.compact,
-                onChanged: (value) =>
-                    setState(() => _rememberMe = value ?? false),
-              ),
-              const Text(
-                'Ingat saya',
-                style: TextStyle(color: AppColors.textSlate, fontSize: 13),
-              ),
-            ],
-          ),
+    return Align(
+      alignment: Alignment.centerRight,
+      child: TextButton(
+        onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Reset kata sandi belum tersedia.')),
         ),
-        TextButton(
-          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Reset kata sandi belum tersedia.')),
-          ),
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.greenText,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-          ),
-          child: const Text(
-            'Lupa kata sandi?',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-          ),
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.greenText,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
         ),
-      ],
+        child: const Text(
+          'Lupa kata sandi?',
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+}
+
+class _AuthMessage extends StatelessWidget {
+  const _AuthMessage({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.redSoft,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.redBorder),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.error_outline, size: 18, color: AppColors.redText),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: AppColors.redText,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

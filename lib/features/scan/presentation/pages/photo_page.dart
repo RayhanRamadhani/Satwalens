@@ -15,7 +15,7 @@ class PhotoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => PhotoCubit(sl(), sl(), sl()),
+      create: (_) => PhotoCubit(sl(), sl()),
       child: Scaffold(
         appBar: AppBar(title: const Text('Scan Foto')),
         body: BlocBuilder<PhotoCubit, PhotoState>(

@@ -16,8 +16,12 @@ String detectionText(Detection d) {
   switch (d.status) {
     case DetectionStatus.detecting:
       return 'Mengenali…';
+    case DetectionStatus.uploading:
+      return 'Mengunggah…';
     case DetectionStatus.notRecognized:
       return 'Tidak dikenali';
+    case DetectionStatus.failed:
+      return 'Gagal mengenali';
     case DetectionStatus.recognized:
       final pct =
           d.confidence == null ? '' : ' ${(d.confidence! * 100).round()}%';
@@ -160,11 +164,13 @@ class _OverlayPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     for (final d in detections) {
-      final color = d.status == DetectionStatus.recognized
-          ? AppColors.arGreen
-          : (d.status == DetectionStatus.notRecognized
-              ? AppColors.textMuted
-              : AppColors.skyBorder);
+      final color = switch (d.status) {
+        DetectionStatus.recognized => AppColors.arGreen,
+        DetectionStatus.notRecognized => AppColors.textMuted,
+        DetectionStatus.failed => AppColors.redText,
+        DetectionStatus.uploading => AppColors.skyText,
+        DetectionStatus.detecting => AppColors.skyBorder,
+      };
       final r = scaled(d.box);
 
       // Subtle AR fill + thin outer border

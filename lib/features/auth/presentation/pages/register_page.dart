@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/app_theme.dart';
-import 'profile_page.dart';
+import '../cubit/auth_cubit.dart';
 import '../widgets/auth_widgets.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -16,27 +18,47 @@ class _RegisterPageState extends State<RegisterPage> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
   bool _obscurePassword = true;
+  bool _submitting = false;
+  String? _error;
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmController.dispose();
     super.dispose();
   }
 
-  void _register() {
+  Future<void> _register() async {
+    if (_submitting) return;
     if (!_formKey.currentState!.validate()) return;
 
-    final name = _nameController.text.trim();
-    final email = _emailController.text.trim();
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(
-        builder: (_) => ProfilePage(name: name, email: email),
-      ),
-      (_) => false,
-    );
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      await context.read<AuthCubit>().register(
+            name: _nameController.text.trim(),
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
+      if (!mounted) return;
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = 'Gagal mendaftar. Periksa koneksi lalu coba lagi.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
@@ -73,12 +95,17 @@ class _RegisterPageState extends State<RegisterPage> {
                         fontSize: 14,
                       ),
                     ),
+                    if (_error != null) ...[
+                      const SizedBox(height: 14),
+                      AuthMessage(message: _error!),
+                    ],
                     const SizedBox(height: 26),
                     TextFormField(
                       controller: _nameController,
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.name],
+                      enabled: !_submitting,
                       decoration: authInputDecoration(
                         label: 'Nama',
                         hint: 'Nama lengkap',
@@ -94,6 +121,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.email],
+                      enabled: !_submitting,
                       decoration: authInputDecoration(
                         label: 'Email',
                         hint: 'nama@email.com',
@@ -105,13 +133,13 @@ class _RegisterPageState extends State<RegisterPage> {
                     TextFormField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
-                      textInputAction: TextInputAction.done,
+                      textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.newPassword],
-                      onFieldSubmitted: (_) => _register(),
+                      enabled: !_submitting,
                       decoration:
                           authInputDecoration(
                             label: 'Kata sandi',
-                            hint: 'Buat kata sandi',
+                            hint: 'Minimal 8 karakter',
                             icon: Icons.lock_outline_rounded,
                           ).copyWith(
                             suffixIcon: IconButton(
@@ -129,15 +157,35 @@ class _RegisterPageState extends State<RegisterPage> {
                               ),
                             ),
                           ),
-                      validator: (value) => (value ?? '').isEmpty
-                          ? 'Kata sandi wajib diisi'
-                          : null,
+                      validator: _validatePassword,
+                    ),
+                    const SizedBox(height: 18),
+                    TextFormField(
+                      controller: _confirmController,
+                      obscureText: _obscurePassword,
+                      textInputAction: TextInputAction.done,
+                      enabled: !_submitting,
+                      onFieldSubmitted: (_) => _register(),
+                      decoration: authInputDecoration(
+                        label: 'Konfirmasi kata sandi',
+                        hint: 'Ulangi kata sandi',
+                        icon: Icons.lock_reset_rounded,
+                      ),
+                      validator: (value) {
+                        if ((value ?? '').isEmpty) {
+                          return 'Konfirmasi kata sandi wajib diisi';
+                        }
+                        if (value != _passwordController.text) {
+                          return 'Kata sandi belum sama';
+                        }
+                        return null;
+                      },
                     ),
                     const SizedBox(height: 24),
                     SizedBox(
                       height: 54,
                       child: FilledButton(
-                        onPressed: _register,
+                        onPressed: _submitting ? null : _register,
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.greenDark,
                           foregroundColor: AppColors.white,
@@ -149,12 +197,23 @@ class _RegisterPageState extends State<RegisterPage> {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        child: const Text('Daftar'),
+                        child: _submitting
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.white,
+                                ),
+                              )
+                            : const Text('Daftar'),
                       ),
                     ),
                     const SizedBox(height: 28),
                     TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: _submitting
+                          ? null
+                          : () => Navigator.of(context).pop(),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.greenText,
                       ),
@@ -176,6 +235,14 @@ class _RegisterPageState extends State<RegisterPage> {
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       return 'Masukkan alamat email yang valid';
     }
+    return null;
+  }
+
+  String? _validatePassword(String? value) {
+    final password = value ?? '';
+    if (password.isEmpty) return 'Kata sandi wajib diisi';
+    if (password.length < 8) return 'Kata sandi minimal 8 karakter';
+    if (password.length > 72) return 'Kata sandi maksimal 72 karakter';
     return null;
   }
 }

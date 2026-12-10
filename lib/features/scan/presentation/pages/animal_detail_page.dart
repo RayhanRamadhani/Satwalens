@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di.dart';
+import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/tts_service.dart';
+import '../../../bookmark/presentation/cubit/bookmark_cubit.dart';
+import '../../../bookmark/presentation/cubit/bookmark_state.dart';
 import '../../data/animal_info_repository.dart';
 import '../../domain/animal_info.dart';
-import 'collection_page.dart';
 
 class AnimalDetailPage extends StatefulWidget {
   const AnimalDetailPage({
@@ -23,11 +26,15 @@ class AnimalDetailPage extends StatefulWidget {
 
 class _AnimalDetailPageState extends State<AnimalDetailPage> {
   late final TtsService _tts;
+  late final BookmarkCubit _bookmarks;
+  bool _bookmarkBusy = false;
 
   @override
   void initState() {
     super.initState();
     _tts = sl<TtsService>();
+    _bookmarks = sl<BookmarkCubit>();
+    _bookmarks.ensureLoaded();
     _tts.speak(widget.info.narration);
   }
 
@@ -37,10 +44,36 @@ class _AnimalDetailPageState extends State<AnimalDetailPage> {
     super.dispose();
   }
 
+  Future<void> _toggleBookmark(bool saved) async {
+    if (_bookmarkBusy) return;
+    setState(() => _bookmarkBusy = true);
+    try {
+      if (saved) {
+        await _bookmarks.remove(widget.info.key);
+        _showSnack('Bookmark dihapus.');
+      } else {
+        await _bookmarks.add(widget.info.key);
+        _showSnack('Ditambahkan ke bookmark.');
+      }
+    } on ApiException catch (e) {
+      _showSnack(e.message);
+    } catch (_) {
+      _showSnack('Gagal memperbarui bookmark. Coba lagi.');
+    } finally {
+      if (mounted) setState(() => _bookmarkBusy = false);
+    }
+  }
+
+  void _showSnack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final info = widget.info;
-    final confidence = widget.confidence;
     final repo = sl<AnimalInfoRepository>();
     final diet = DietStyle.of(info.diet);
 
@@ -91,7 +124,43 @@ class _AnimalDetailPageState extends State<AnimalDetailPage> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 96),
+                  SizedBox(
+                    width: 96,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: BlocBuilder<BookmarkCubit, BookmarkState>(
+                        bloc: _bookmarks,
+                        builder: (context, state) {
+                          final saved = state.contains(info.key);
+                          return IconButton(
+                            tooltip: saved
+                                ? 'Hapus dari bookmark'
+                                : 'Simpan ke bookmark',
+                            onPressed: _bookmarkBusy
+                                ? null
+                                : () => _toggleBookmark(saved),
+                            style: IconButton.styleFrom(
+                              backgroundColor: saved
+                                  ? AppColors.greenMint
+                                  : AppColors.white,
+                              foregroundColor: saved
+                                  ? AppColors.greenTitle
+                                  : AppColors.textSlate,
+                              side: const BorderSide(
+                                color: AppColors.borderLight,
+                                width: 1.5,
+                              ),
+                            ),
+                            icon: Icon(
+                              saved
+                                  ? Icons.bookmark_rounded
+                                  : Icons.bookmark_border_rounded,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -423,38 +492,45 @@ class _AnimalDetailPageState extends State<AnimalDetailPage> {
               ),
             ),
 
-            // Save to Album Sticky Button
+            // Bookmark Sticky Button
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
-              child: GestureDetector(
-                onTap: () {
-                  repo.saveToCollection(info, confidence);
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (_) => const CollectionPage()),
-                  );
-                },
-                child: Container(
-                  width: double.infinity,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: AppColors.blue,
-                    borderRadius: BorderRadius.circular(25),
-                    border: Border.all(
-                      color: AppColors.blueDark,
-                      width: 2.0,
-                    ),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      '⭐ Simpan ke Koleksi',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.white,
+              child: BlocBuilder<BookmarkCubit, BookmarkState>(
+                bloc: _bookmarks,
+                builder: (context, state) {
+                  final saved = state.contains(info.key);
+                  return GestureDetector(
+                    onTap: _bookmarkBusy
+                        ? null
+                        : () => _toggleBookmark(saved),
+                    child: Container(
+                      width: double.infinity,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: saved ? AppColors.redText : AppColors.blue,
+                        borderRadius: BorderRadius.circular(25),
+                        border: Border.all(
+                          color: saved
+                              ? AppColors.redBorder
+                              : AppColors.blueDark,
+                          width: 2.0,
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          saved
+                              ? 'Hapus dari Bookmark'
+                              : '⭐ Simpan ke Bookmark',
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.white,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
           ],

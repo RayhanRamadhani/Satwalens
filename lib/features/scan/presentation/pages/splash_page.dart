@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
-import 'live_camera_page.dart';
+import '../../../auth/presentation/pages/login_page.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -24,15 +24,15 @@ class _SplashPageState extends State<SplashPage>
       vsync: this,
       duration: const Duration(milliseconds: 1400),
     )..repeat(reverse: true);
-    _timer = Timer(const Duration(milliseconds: 3000), _goToScanner);
+    _timer = Timer(const Duration(milliseconds: 3000), _goToLogin);
   }
 
-  void _goToScanner() {
+  void _goToLogin() {
     if (!mounted) return;
     _timer?.cancel();
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (_, _, _) => const LiveCameraPage(),
+        pageBuilder: (_, _, _) => const LoginPage(),
         transitionDuration: const Duration(milliseconds: 250),
         transitionsBuilder: (_, anim, _, child) =>
             FadeTransition(opacity: anim, child: child),
@@ -50,7 +50,7 @@ class _SplashPageState extends State<SplashPage>
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: _goToScanner,
+      onTap: _goToLogin,
       child: Scaffold(
         backgroundColor: AppColors.creamBg,
         body: Stack(
@@ -213,10 +213,7 @@ class _GlowCircle extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

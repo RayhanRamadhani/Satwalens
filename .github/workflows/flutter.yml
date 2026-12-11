@@ -15,9 +15,55 @@ jobs:
   ci:
     name: Analyze, test, and build
     runs-on: ubuntu-latest
+    outputs:
+      release_version: ${{ steps.release_version.outputs.value }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine release version
+        id: release_version
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
+            if [[ -z "$BEFORE_SHA" || "$BEFORE_SHA" =~ ^0+$ ]]; then
+              echo "No previous commit is available to compare; skipping automatic release."
+              exit 0
+            fi
+
+            CURRENT_VERSION="$(awk '$1 == "version:" { print $2; exit }' pubspec.yaml)"
+            if ! git cat-file -e "${BEFORE_SHA}:pubspec.yaml"; then
+              echo "::error::Could not read pubspec.yaml from the previous commit."
+              exit 1
+            fi
+            PREVIOUS_VERSION="$(git show "${BEFORE_SHA}:pubspec.yaml" | awk '$1 == "version:" { print $2; exit }')"
+            CURRENT_VERSION_NAME="${CURRENT_VERSION%%+*}"
+            PREVIOUS_VERSION_NAME="${PREVIOUS_VERSION%%+*}"
+
+            if [[ -z "$CURRENT_VERSION_NAME" || -z "$PREVIOUS_VERSION_NAME" ]]; then
+              echo "::error::Could not read the application version from pubspec.yaml."
+              exit 1
+            fi
+            if [[ "$CURRENT_VERSION_NAME" == "$PREVIOUS_VERSION_NAME" ]]; then
+              echo "The version name did not change on main; skipping automatic release."
+              exit 0
+            fi
+            VERSION="$CURRENT_VERSION_NAME"
+          else
+            exit 0
+          fi
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Release version must use MAJOR.MINOR.PATCH format."
+            exit 1
+          fi
+
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -54,8 +100,8 @@ jobs:
 
   release:
     name: Publish Android release
-    if: startsWith(github.ref, 'refs/tags/v')
     needs: ci
+    if: needs.ci.outputs.release_version != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -80,10 +126,13 @@ jobs:
         run: flutter pub get
 
       - name: Build Android release APK
+        env:
+          VERSION: ${{ needs.ci.outputs.release_version }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Release tag must use the vMAJOR.MINOR.PATCH format (for example, v1.0.1)."
+          RELEASE_TAG="v${VERSION}"
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]] && \
+            git ls-remote --exit-code --tags origin "refs/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
+            echo "::error::Release tag ${RELEASE_TAG} already exists. Bump the pubspec.yaml version."
             exit 1
           fi
 
@@ -91,9 +140,16 @@ jobs:
             --build-name "$VERSION" \
             --build-number "$GITHUB_RUN_NUMBER"
           mv build/app/outputs/flutter-apk/app-release.apk \
-            "build/app/outputs/flutter-apk/satwalens-${GITHUB_REF_NAME}.apk"
+            "build/app/outputs/flutter-apk/satwalens-${RELEASE_TAG}.apk"
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "build/app/outputs/flutter-apk/satwalens-${GITHUB_REF_NAME}.apk" --title "$GITHUB_REF_NAME" --generate-notes
+          VERSION: ${{ needs.ci.outputs.release_version }}
+        run: |
+          RELEASE_TAG="v${VERSION}"
+          gh release create "$RELEASE_TAG" \
+            "build/app/outputs/flutter-apk/satwalens-${RELEASE_TAG}.apk" \
+            --title "$RELEASE_TAG" \
+            --generate-notes \
+            --target "$GITHUB_SHA"

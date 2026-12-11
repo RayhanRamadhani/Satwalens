@@ -71,17 +71,21 @@ Test mencakup normalisasi domain, penyuntikan Bearer token, pemetaan error
 
 GitHub Actions menjalankan `flutter analyze`, `flutter test`, dan build APK
 debug pada setiap push dan pull request. APK debug tersedia sebagai artifact
-workflow selama 7 hari. Push tag versi seperti `v1.0.0` juga membuat GitHub
-Release berisi APK release setelah pemeriksaan CI berhasil:
+workflow selama 7 hari. Push tag versi seperti `v1.0.1` juga membuat GitHub
+Release berisi APK release setelah pemeriksaan CI berhasil. Versi APK mengikuti
+tag, nama file menjadi `satwalens-v1.0.1.apk`, dan `versionCode` diambil dari
+nomor run GitHub Actions:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 Build release saat ini masih memakai debug signing dari
 `android/app/build.gradle.kts`; jangan gunakan APK tersebut untuk distribusi
 produksi atau Play Store sebelum konfigurasi signing produksi ditambahkan.
+Untuk praktik yang sudah memakai tag `v1.0.0`, gunakan tag versi baru untuk
+rilis berikutnya; workflow ini tidak mengubah release yang sudah terbit.
 
 ## Catatan
 

@@ -67,6 +67,29 @@ flutter build apk --debug
 Test mencakup normalisasi domain, penyuntikan Bearer token, pemetaan error
 401, parsing `/predict`, dedupe hasil, dan alur login/register.
 
+## CI/CD
+
+GitHub Actions menjalankan `flutter analyze`, `flutter test`, dan build APK
+debug pada setiap push dan pull request. APK debug tersedia sebagai artifact
+workflow selama 7 hari. Setiap push ke `main` (termasuk merge) otomatis membuat
+GitHub Release setelah pemeriksaan CI berhasil. Nomor patch dinaikkan dari tag
+stabil terakhir: jika tag terakhir `v1.0.2`, merge berikutnya menerbitkan
+`v1.0.3` dengan APK `satwalens-v1.0.3.apk`. Jika belum ada tag versi, workflow
+memakai versi dasar dari `pubspec.yaml`. Versi APK release ditentukan workflow;
+nilai versi di `pubspec.yaml` tidak otomatis diubah. `versionCode` diambil dari
+nomor run GitHub Actions. Rilis manual berbasis tag `vX.Y.Z` juga tetap didukung:
+
+```bash
+git tag v1.0.2
+git push origin v1.0.2
+```
+
+Build release saat ini masih memakai debug signing dari
+`android/app/build.gradle.kts`; jangan gunakan APK tersebut untuk distribusi
+produksi atau Play Store sebelum konfigurasi signing produksi ditambahkan.
+Versi rilis harus baru dan belum pernah dipakai sebagai tag; tag `v1.0.1`
+sudah dibuat, jadi versi berikutnya harus lebih baru (misalnya `1.0.2+2`).
+
 ## Catatan
 
 - Jangan menyimpan password, token di log, atau kredensial hardcoded.

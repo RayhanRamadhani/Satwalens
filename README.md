@@ -71,11 +71,13 @@ Test mencakup normalisasi domain, penyuntikan Bearer token, pemetaan error
 
 GitHub Actions menjalankan `flutter analyze`, `flutter test`, dan build APK
 debug pada setiap push dan pull request. APK debug tersedia sebagai artifact
-workflow selama 7 hari. Jika bagian versi `X.Y.Z` pada `pubspec.yaml` berubah
-di merge ke `main`, workflow otomatis membuat GitHub Release setelah pemeriksaan
-CI berhasil. Contohnya, ubah versi menjadi `1.0.2+2` pada pull request; merge
-akan menerbitkan `satwalens-v1.0.2.apk`. `versionCode` diambil dari nomor run
-GitHub Actions. Rilis manual berbasis tag `vX.Y.Z` juga tetap didukung:
+workflow selama 7 hari. Setiap push ke `main` (termasuk merge) otomatis membuat
+GitHub Release setelah pemeriksaan CI berhasil. Nomor patch dinaikkan dari tag
+stabil terakhir: jika tag terakhir `v1.0.2`, merge berikutnya menerbitkan
+`v1.0.3` dengan APK `satwalens-v1.0.3.apk`. Jika belum ada tag versi, workflow
+memakai versi dasar dari `pubspec.yaml`. Versi APK release ditentukan workflow;
+nilai versi di `pubspec.yaml` tidak otomatis diubah. `versionCode` diambil dari
+nomor run GitHub Actions. Rilis manual berbasis tag `vX.Y.Z` juga tetap didukung:
 
 ```bash
 git tag v1.0.2

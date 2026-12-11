@@ -25,35 +25,23 @@ jobs:
 
       - name: Determine release version
         id: release_version
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             VERSION="${GITHUB_REF_NAME#v}"
           elif [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
-            if [[ -z "$BEFORE_SHA" || "$BEFORE_SHA" =~ ^0+$ ]]; then
-              echo "No previous commit is available to compare; skipping automatic release."
-              exit 0
+            LATEST_TAG="$(git tag --list 'v[0-9]*' --sort=-version:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)"
+            if [[ -z "$LATEST_TAG" ]]; then
+              CURRENT_VERSION="$(awk '$1 == "version:" { print $2; exit }' pubspec.yaml)"
+              VERSION="${CURRENT_VERSION%%+*}"
+            else
+              BASE_VERSION="${LATEST_TAG#v}"
+              if [[ ! "$BASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                echo "::error::Latest release tag must use vMAJOR.MINOR.PATCH format."
+                exit 1
+              fi
+              IFS='.' read -r MAJOR MINOR PATCH <<< "$BASE_VERSION"
+              VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))"
             fi
-
-            CURRENT_VERSION="$(awk '$1 == "version:" { print $2; exit }' pubspec.yaml)"
-            if ! git cat-file -e "${BEFORE_SHA}:pubspec.yaml"; then
-              echo "::error::Could not read pubspec.yaml from the previous commit."
-              exit 1
-            fi
-            PREVIOUS_VERSION="$(git show "${BEFORE_SHA}:pubspec.yaml" | awk '$1 == "version:" { print $2; exit }')"
-            CURRENT_VERSION_NAME="${CURRENT_VERSION%%+*}"
-            PREVIOUS_VERSION_NAME="${PREVIOUS_VERSION%%+*}"
-
-            if [[ -z "$CURRENT_VERSION_NAME" || -z "$PREVIOUS_VERSION_NAME" ]]; then
-              echo "::error::Could not read the application version from pubspec.yaml."
-              exit 1
-            fi
-            if [[ "$CURRENT_VERSION_NAME" == "$PREVIOUS_VERSION_NAME" ]]; then
-              echo "The version name did not change on main; skipping automatic release."
-              exit 0
-            fi
-            VERSION="$CURRENT_VERSION_NAME"
           else
             exit 0
           fi

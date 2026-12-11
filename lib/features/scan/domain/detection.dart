@@ -4,7 +4,13 @@ import 'package:equatable/equatable.dart';
 
 import 'animal_info.dart';
 
-enum DetectionStatus { detecting, recognized, notRecognized }
+enum DetectionStatus {
+  detecting,
+  uploading,
+  recognized,
+  notRecognized,
+  failed,
+}
 
 class Detection extends Equatable {
   const Detection({

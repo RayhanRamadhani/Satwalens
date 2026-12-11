@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'core/di.dart';
 import 'core/theme/app_theme.dart';
-import 'features/scan/presentation/pages/splash_page.dart';
+import 'features/auth/presentation/cubit/auth_cubit.dart';
+import 'features/auth/presentation/pages/auth_gate.dart';
+import 'core/settings/settings_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +21,7 @@ Future<void> main() async {
       home: Scaffold(
         body: Padding(
           padding: const EdgeInsets.all(24),
-          child: Center(child: Text('Gagal memuat model:\n$e')),
+          child: Center(child: Text('Gagal memuat aplikasi:\n$e')),
         ),
       ),
     ));
@@ -31,10 +34,16 @@ class SatwaLensApp extends StatelessWidget {
   const SatwaLensApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'SatwaLens',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        home: const SplashPage(),
+  Widget build(BuildContext context) => MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: sl<AuthCubit>()),
+          BlocProvider.value(value: sl<SettingsCubit>()),
+        ],
+        child: MaterialApp(
+          title: 'SatwaLens',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          home: const AuthGate(),
+        ),
       );
 }

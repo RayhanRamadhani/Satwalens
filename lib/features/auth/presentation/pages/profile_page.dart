@@ -1,20 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../scan/data/animal_info_repository.dart';
+import '../../../../core/utils/date_format.dart';
+import '../../../bookmark/domain/bookmark.dart';
+import '../../../bookmark/presentation/cubit/bookmark_cubit.dart';
+import '../../../bookmark/presentation/cubit/bookmark_state.dart';
+import '../../../bookmark/presentation/pages/bookmarks_page.dart';
 import '../../../scan/presentation/pages/animal_detail_page.dart';
-import '../../../scan/presentation/pages/collection_page.dart';
 import '../../../scan/presentation/pages/live_camera_page.dart';
-import 'login_page.dart';
+import '../../../scan/presentation/widgets/api_settings_fab.dart';
+import '../cubit/auth_cubit.dart';
+import '../cubit/auth_state.dart';
 
-class ProfilePage extends StatelessWidget {
-  const ProfilePage({required this.name, required this.email, super.key});
+class ProfilePage extends StatefulWidget {
+  const ProfilePage({super.key});
 
-  final String name;
-  final String email;
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
 
-  Future<void> _logout(BuildContext context) async {
+class _ProfilePageState extends State<ProfilePage> {
+  late final BookmarkCubit _bookmarks;
+
+  @override
+  void initState() {
+    super.initState();
+    _bookmarks = sl<BookmarkCubit>()..ensureLoaded();
+  }
+
+  Future<void> _logout() async {
     final shouldLogout = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -32,22 +48,40 @@ class ProfilePage extends StatelessWidget {
         ],
       ),
     );
-    if (shouldLogout != true || !context.mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginPage()),
-      (_) => false,
-    );
+    if (shouldLogout != true || !mounted) return;
+    await context.read<AuthCubit>().logout();
   }
 
-  void _openCollection(BuildContext context) {
+  void _openBookmarks() {
     Navigator.of(
       context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const CollectionPage()));
+    ).push(MaterialPageRoute<void>(builder: (_) => const BookmarksPage()));
+  }
+
+  void _openScan() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const LiveCameraPage()));
+  }
+
+  void _openDetail(BookmarkModel item) {
+    final info = item.info;
+    if (info == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AnimalDetailPage(info: info, confidence: 1.0),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final repository = sl<AnimalInfoRepository>();
+    final user = switch (context.watch<AuthCubit>().state) {
+      AuthAuthenticated(:final user) => user,
+      _ => null,
+    };
+    final name = user?.name ?? 'Pengguna';
+    final email = user?.email ?? '';
 
     return Scaffold(
       backgroundColor: AppColors.creamBg,
@@ -69,8 +103,18 @@ class ProfilePage extends StatelessWidget {
                     ),
                   ),
                   IconButton(
+                    tooltip: 'Pengaturan server',
+                    onPressed: () => showApiSettingsDialog(context),
+                    style: IconButton.styleFrom(
+                      foregroundColor: AppColors.textSlate,
+                      backgroundColor: AppColors.surfaceMuted,
+                    ),
+                    icon: const Icon(Icons.settings_rounded),
+                  ),
+                  const SizedBox(width: 6),
+                  IconButton(
                     tooltip: 'Keluar',
-                    onPressed: () => _logout(context),
+                    onPressed: _logout,
                     style: IconButton.styleFrom(
                       foregroundColor: AppColors.redText,
                       backgroundColor: AppColors.redSoft,
@@ -81,14 +125,15 @@ class ProfilePage extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: AnimatedBuilder(
-                animation: repository,
-                builder: (context, _) {
-                  final collected = repository.collectedAnimals;
+              child: BlocBuilder<BookmarkCubit, BookmarkState>(
+                bloc: _bookmarks,
+                builder: (context, state) {
+                  final items = state.items;
+
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
                     children: [
-                      _buildIdentityCard(),
+                      _IdentityCard(name: name, email: email),
                       const SizedBox(height: 24),
                       Row(
                         children: [
@@ -116,7 +161,7 @@ class ProfilePage extends StatelessWidget {
                             ),
                           ),
                           TextButton.icon(
-                            onPressed: () => _openCollection(context),
+                            onPressed: _openBookmarks,
                             icon: const Icon(Icons.bookmark_border_rounded),
                             label: const Text('Bookmark'),
                             style: TextButton.styleFrom(
@@ -129,32 +174,46 @@ class ProfilePage extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      if (collected.isEmpty)
-                        _buildEmptyState(context)
+                      if (state.loading && !state.loaded)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      else if (items.isEmpty)
+                        _EmptyState(
+                          error: state.error,
+                          onRetry: () => _bookmarks.load(force: true),
+                          onScan: _openScan,
+                        )
                       else
-                        ...collected.map(
-                          (animal) => Padding(
+                        ...items.map(
+                          (item) => Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: _ScannedAnimalTile(
-                              name: animal.info.nameId,
-                              emoji: animal.info.emoji,
-                              diet: animal.info.diet,
-                              confidence: animal.confidence,
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => AnimalDetailPage(
-                                    info: animal.info,
-                                    confidence: animal.confidence,
-                                  ),
-                                ),
-                              ),
+                              name: item.info?.nameId ?? item.animalKey,
+                              emoji: item.info?.emoji ?? '🐾',
+                              diet: item.info?.diet ?? '-',
+                              savedAt: item.createdAt,
+                              onTap: () => _openDetail(item),
                             ),
                           ),
                         ),
-                      if (collected.isNotEmpty) ...[
+                      if (items.isNotEmpty) ...[
+                        if (state.error != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            state.error!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: AppColors.redText,
+                              fontSize: 11,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                        ],
                         const SizedBox(height: 8),
                         OutlinedButton.icon(
-                          onPressed: () => _openCollection(context),
+                          onPressed: _openBookmarks,
                           icon: const Icon(Icons.bookmarks_outlined),
                           label: const Text('Lihat semua bookmark'),
                           style: OutlinedButton.styleFrom(
@@ -171,11 +230,7 @@ class ProfilePage extends StatelessWidget {
                       ],
                       const SizedBox(height: 18),
                       FilledButton.icon(
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const LiveCameraPage(),
-                          ),
-                        ),
+                        onPressed: _openScan,
                         icon: const Icon(Icons.center_focus_strong_rounded),
                         label: const Text('Scan satwa lagi'),
                         style: FilledButton.styleFrom(
@@ -197,8 +252,16 @@ class ProfilePage extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildIdentityCard() {
+class _IdentityCard extends StatelessWidget {
+  const _IdentityCard({required this.name, required this.email});
+
+  final String name;
+  final String email;
+
+  @override
+  Widget build(BuildContext context) {
     final initial = name.trim().isEmpty ? 'S' : name.trim()[0].toUpperCase();
     return Container(
       padding: const EdgeInsets.all(18),
@@ -260,8 +323,21 @@ class ProfilePage extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildEmptyState(BuildContext context) {
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    required this.error,
+    required this.onRetry,
+    required this.onScan,
+  });
+
+  final String? error;
+  final VoidCallback onRetry;
+  final VoidCallback onScan;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
       decoration: BoxDecoration(
@@ -283,15 +359,22 @@ class ProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Hasil scan yang dikenali akan muncul di sini.',
+            'Simpan hewan dari halaman detail agar muncul di sini.',
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
           ),
+          if (error != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              error!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.redText, fontSize: 11),
+            ),
+            TextButton(onPressed: onRetry, child: const Text('Coba lagi')),
+          ],
           const SizedBox(height: 14),
           TextButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const LiveCameraPage()),
-            ),
+            onPressed: onScan,
             icon: const Icon(Icons.camera_alt_outlined),
             label: const Text('Mulai scan'),
             style: TextButton.styleFrom(foregroundColor: AppColors.greenText),
@@ -307,19 +390,18 @@ class _ScannedAnimalTile extends StatelessWidget {
     required this.name,
     required this.emoji,
     required this.diet,
-    required this.confidence,
+    required this.savedAt,
     required this.onTap,
   });
 
   final String name;
   final String emoji;
   final String diet;
-  final double confidence;
+  final DateTime savedAt;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final percentage = (confidence * 100).round();
     return Material(
       color: AppColors.white,
       borderRadius: BorderRadius.circular(18),
@@ -360,7 +442,9 @@ class _ScannedAnimalTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '$diet · $percentage% yakin',
+                      '$diet · Disimpan ${formatTanggalId(savedAt)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 11,

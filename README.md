@@ -1,58 +1,74 @@
-# SatwaLens: kerangka deteksi + klasifikasi hewan
+# SatwaLens
 
-Alur: kamera → ML Kit (kotak + trackingId) → stabil ±0,5 dtk → crop → MobileNetV3 TFLite → ambang 0,75 → label + jenis makanan.
-Semua berjalan di perangkat, belum butuh backend. **Kode ini belum dikompilasi/diuji di mesin saya**, jadi siap-siap perbaikan kecil di run pertama.
+Aplikasi Flutter untuk mengenali satwa dari kamera langsung atau foto. Deteksi
+objek di perangkat memakai ML Kit, sedangkan klasifikasi hewan dilakukan oleh
+backend FastAPI (`POST /predict`).
 
-## 1. Buat proyek dan pasang dependensi
+## Alur aplikasi
+
+1. Splash / auth gate membaca JWT dari `flutter_secure_storage`.
+2. Jika belum login, pengguna membuka halaman login atau register.
+3. Setelah login, token dipasang otomatis sebagai
+   `Authorization: Bearer <token>` pada setiap request.
+4. Pengguna mengatur domain server di halaman Pengaturan (tanpa API key).
+5. Scan kamera/foto mengirim gambar ke `/predict`; hasil `yakin` otomatis
+   dicatat sebagai riwayat oleh backend.
+6. Bookmark dan riwayat scan dibaca dari `/bookmarks` dan `/history`.
+
+## Dependensi
+
 ```bash
-flutter create --org id.ac.polindra satwalens
-cd satwalens
-flutter pub add camera image_picker image tflite_flutter \
-  google_mlkit_object_detection google_mlkit_commons \
-  flutter_bloc bloc_concurrency equatable get_it
-```
-Kode ditulis untuk `image` 4.x, `tflite_flutter` 0.11+, dan `google_mlkit_*` terbaru. Kalau ada signature yang beda, kabari error-nya.
-
-## 2. Salin file
-Timpa `lib/` dan `test/` dengan isi zip ini, salin `assets/animals.json`, lalu taruh:
-- `assets/models/animal_classifier.tflite`
-- `assets/models/labels.txt` (satu label per baris, urutan sama dengan kelas model)
-
-`pubspec.yaml`:
-```yaml
-flutter:
-  assets:
-    - assets/animals.json
-    - assets/models/
+flutter pub get
 ```
 
-## 3. Konfigurasi platform
-**Android**
-- `android/app/build.gradle(.kts)`: `minSdk = 21` (naikkan ke 23 bila ML Kit protes).
-- Agar model tidak dikompres: `aaptOptions { noCompress 'tflite' }` (Groovy) atau `androidResources { noCompress += "tflite" }` (Kotlin DSL).
-- `AndroidManifest.xml`: `<uses-permission android:name="android.permission.CAMERA"/>`.
+Dependensi utama: `camera`, `image_picker`, `image`, `dio`,
+`flutter_secure_storage`, `google_mlkit_object_detection`, `flutter_bloc`,
+`bloc_concurrency`, `equatable`, `get_it`, dan `flutter_tts`.
 
-**iOS** (uji di perangkat asli, ML Kit tidak jalan di simulator arm64)
-- `Info.plist`: `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`.
-- `Podfile`: `platform :ios, '15.5'` (ikuti README google_mlkit).
+## Konfigurasi
 
-## 4. Urutan testing
-1. `flutter run` di HP asli, lihat log `[SatwaLens] input shape=... type=...`. Harus `[1,224,224,3]` float32 dan jumlah label = jumlah output. Kalau tidak, aplikasi menampilkan pesan error yang jelas.
-2. **Scan Foto** dulu: pilih foto hewan dari galeri. Kotak + label harus muncul.
-3. **Kamera Langsung**: arahkan ke hewan (layar HP/gambar cetak juga boleh). Pojok kiri atas menampilkan ms/frame.
-4. Ketuk kotak yang sudah berlabel untuk membuka kartu info (placeholder).
+### Domain server
 
-## 5. Kalau hasilnya aneh
-| Gejala | Penyebab umum |
-|---|---|
-| Kotak bergeser/terputar di live | rotasi: cek `sensorOrientation`, aplikasi harus terkunci portrait |
-| Semua "Tidak dikenali" atau salah terus | `AppConfig.inputScale` tidak sama dengan preprocessing di notebook (coba `zeroToOne`) |
-| Error "Jumlah label != output" | `labels.txt` tidak sesuai model |
-| Error tipe input | model int8 penuh; ekspor ulang float32/dynamic range |
-| Kotak muncul di benda non-hewan | wajar: ML Kit mendeteksi objek apa saja; penyaringnya ambang 0,75 |
-| Label tampil mentah (tanpa nama Indonesia) | kunci label tidak ada di `animals.json` |
-| Frame lambat | turunkan resolusi, atau pindahkan inferensi ke isolate (TODO) |
+Domain diatur dari dalam aplikasi, bukan hardcoded. Nilai dinormalisasi:
 
-## 6. Belum ada (tahap berikutnya)
-Kartu info lengkap (`animal_details`), TTS (`flutter_tts`), Koleksi (`sqflite`), Jelajah + hewan mirip, backend FastAPI, inferensi di isolate.
-Isi `animals.json` (terutama ayam, anjing, tupai) hanya placeholder, sesuaikan dengan buku IPA rujukanmu.
+- `contoh.com` → `https://contoh.com`
+- `https://contoh.com/docs/` → `https://contoh.com`
+- `http://` hanya diizinkan untuk `localhost`, `10.0.2.2`, `127.0.0.1`, dan
+  `192.168.*` (untuk pengembangan lokal).
+
+### Android
+
+- `minSdk = 23` (dibutuhkan `flutter_secure_storage`).
+- `AndroidManifest.xml` memuat izin `CAMERA` dan `INTERNET`.
+- `usesCleartextTraffic="true"` disiapkan untuk server lokal HTTP.
+
+### iOS
+
+Tambahkan `NSCameraUsageDescription` dan `NSPhotoLibraryUsageDescription` di
+`Info.plist`, lalu sesuaikan `platform :ios` dengan kebutuhan ML Kit.
+
+## Menjalankan
+
+```bash
+flutter run
+```
+
+Pastikan backend dapat diakses dari perangkat. Untuk emulator Android, domain
+lokal biasanya `http://10.0.2.2:8000`.
+
+## Pengujian
+
+```bash
+flutter analyze
+flutter test
+flutter build apk --debug
+```
+
+Test mencakup normalisasi domain, penyuntikan Bearer token, pemetaan error
+401, parsing `/predict`, dedupe hasil, dan alur login/register.
+
+## Catatan
+
+- Jangan menyimpan password, token di log, atau kredensial hardcoded.
+- `x-api-key` sudah tidak dipakai di aplikasi maupun dokumentasi API.
+- Format response `/predict` tidak berubah.

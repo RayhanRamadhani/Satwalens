@@ -1,0 +1,58 @@
+{
+  "image": {
+    "width": 473,
+    "height": 422
+  },
+  "yolo_used": true,
+  "threshold": 0.67,
+  "detected": 1,
+  "pesan": null,
+  "results": [
+    {
+      "bbox": [1, 0, 441, 422],
+      "det_conf": 0.8628911375999451,
+      "det_source": "coco",
+      "det_class": "horse",
+      "kualitas": {
+        "ukuran": [422, 440],
+        "ketajaman": 4163.6,
+        "kecerahan": 155.7,
+        "masalah": ["baik"]
+      },
+      "top3": [
+        { "label": "chicken", "confidence": 0.9898 },
+        { "label": "horse", "confidence": 0.009 },
+        { "label": "tiger", "confidence": 0.0002 }
+      ],
+      "label": "chicken",
+      "confidence": 0.9898,
+      "status": "yakin",
+      "info": {
+        "name_id": "Ayam",
+        "emoji": "🐔",
+        "scientific_name": "Gallus gallus",
+        "eats_plants": true,
+        "eats_meat": true,
+        "main_food": "Biji & Serangga",
+        "habitat": "Peternakan",
+        "lifespan": "5 – 10 Tahun",
+        "weight": "1,5 – 3,5 Kg",
+        "fun_fact": "Ayam suka mengais tanah dengan kakinya untuk mencari biji-bijian dan cacing kecil yang lezat!",
+        "similar": [
+          { "key": "dog", "score": 33 },
+          { "key": "raven", "score": 33 },
+          { "key": "raccoon", "score": 17 }
+        ],
+        "diet": "Omnivora",
+        "taxonomy": {
+          "class": "Aves",
+          "order": "Galliformes",
+          "family": "Phasianidae",
+          "source": "TreeOfLife-200M"
+        }
+      },
+      "pesan": "Ini Ayam!"
+    }
+  ],
+  "inference_ms": 2117
+}

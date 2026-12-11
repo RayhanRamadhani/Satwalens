@@ -1,4 +1,5 @@
-/// Aturan sistem pakar dari proposal: jenis makanan DITURUNKAN dari dua fakta mentah.
+/// Aturan sistem pakar lama (fallback) bila `diet` tidak tersedia di JSON.
+/// Sumber kebenaran utama tetap field `diet` hasil Random Forest di animals.json.
 String dietFromFacts({required bool eatsPlants, required bool eatsMeat}) {
   if (eatsPlants && eatsMeat) return 'Omnivora';
   if (eatsPlants) return 'Herbivora';
@@ -16,8 +17,29 @@ class SimilarAnimal {
   final int score; // persentase kemiripan (0-100)
 
   factory SimilarAnimal.fromJson(Map<String, dynamic> j) => SimilarAnimal(
-        key: j['key'] as String,
-        score: (j['score'] as num).toInt(),
+        key: (j['key'] as String?) ?? '',
+        score: ((j['score'] as num?) ?? 0).toInt(),
+      );
+}
+
+class AnimalTaxonomy {
+  const AnimalTaxonomy({
+    this.taxonomyClass = '-',
+    this.order = '-',
+    this.family = '-',
+    this.source = '-',
+  });
+
+  final String taxonomyClass;
+  final String order;
+  final String family;
+  final String source;
+
+  factory AnimalTaxonomy.fromJson(Map<String, dynamic> j) => AnimalTaxonomy(
+        taxonomyClass: (j['class'] ?? '-') as String,
+        order: (j['order'] ?? '-') as String,
+        family: (j['family'] ?? '-') as String,
+        source: (j['source'] ?? '-') as String,
       );
 }
 
@@ -27,6 +49,7 @@ class AnimalInfo {
     required this.nameId,
     required this.eatsPlants,
     required this.eatsMeat,
+    required this.diet,
     required this.mainFood,
     this.emoji = '🐾',
     this.scientificName = '',
@@ -35,12 +58,18 @@ class AnimalInfo {
     this.lifespan = '-',
     this.weight = '-',
     this.similar = const [],
+    this.taxonomy = const AnimalTaxonomy(),
   });
 
   final String key;
   final String nameId;
   final bool eatsPlants;
   final bool eatsMeat;
+
+  /// Label diet hasil prediksi Random Forest (`diet_ml`) dari animals.json.
+  /// Jangan dihitung ulang dari [eatsPlants]/[eatsMeat] agar UI konsisten
+  /// dengan pipeline evaluasi ML.
+  final String diet;
   final String mainFood;
   final String emoji;
   final String scientificName;
@@ -49,23 +78,30 @@ class AnimalInfo {
   final String lifespan;
   final String weight;
   final List<SimilarAnimal> similar;
-
-  String get diet => dietFromFacts(eatsPlants: eatsPlants, eatsMeat: eatsMeat);
+  final AnimalTaxonomy taxonomy;
 
   String get narration {
     final lowerName = nameId.toLowerCase();
     final lowerDiet = diet.toLowerCase();
     final lowerHabitat = habitat.toLowerCase();
-    return '“Ini $lowerName. $nameId adalah hewan $lowerDiet, makanannya $mainFood di $lowerHabitat.”';
+    return 'Ini $lowerName. $nameId adalah hewan $lowerDiet, makanannya $mainFood di $lowerHabitat.';
   }
 
-  factory AnimalInfo.fromJson(String key, Map<String, dynamic> j) {
+  /// Dipakai untuk respons API (tanpa field `key`).
+  factory AnimalInfo.fromApiJson(String key, Map<String, dynamic> j) {
     final simRaw = j['similar'] as List<dynamic>? ?? const [];
+    final taxonomyRaw = j['taxonomy'];
     return AnimalInfo(
       key: key,
-      nameId: j['name_id'] as String,
-      eatsPlants: j['eats_plants'] as bool,
-      eatsMeat: j['eats_meat'] as bool,
+      nameId: (j['name_id'] ?? key) as String,
+      eatsPlants: (j['eats_plants'] as bool?) ?? false,
+      eatsMeat: (j['eats_meat'] as bool?) ?? false,
+      diet: ((j['diet'] as String?)?.trim().isNotEmpty ?? false)
+          ? (j['diet'] as String).trim()
+          : dietFromFacts(
+              eatsPlants: (j['eats_plants'] as bool?) ?? false,
+              eatsMeat: (j['eats_meat'] as bool?) ?? false,
+            ),
       mainFood: (j['main_food'] ?? '') as String,
       emoji: (j['emoji'] ?? '🐾') as String,
       scientificName: (j['scientific_name'] ?? '') as String,
@@ -76,6 +112,12 @@ class AnimalInfo {
       similar: simRaw
           .map((e) => SimilarAnimal.fromJson(e as Map<String, dynamic>))
           .toList(),
+      taxonomy: taxonomyRaw is Map<String, dynamic>
+          ? AnimalTaxonomy.fromJson(taxonomyRaw)
+          : const AnimalTaxonomy(),
     );
   }
+
+  factory AnimalInfo.fromJson(String key, Map<String, dynamic> j) =>
+      AnimalInfo.fromApiJson(key, j);
 }

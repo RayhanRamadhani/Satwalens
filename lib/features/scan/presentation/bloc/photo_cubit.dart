@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:ui' show Rect, Size;
+import 'dart:ui' show Size;
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
@@ -8,12 +8,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 
-import '../../../../core/config.dart';
-import '../../../../core/image_utils.dart';
-import '../../data/animal_classifier.dart';
-import '../../data/animal_detector.dart';
-import '../../data/animal_info_repository.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/settings/settings_repository.dart';
+import '../../data/scan_remote_data_source.dart';
 import '../../domain/detection.dart';
+import '../../domain/detection_dedupe.dart';
 
 class PhotoState extends Equatable {
   const PhotoState({
@@ -46,16 +45,18 @@ Future<(Uint8List, int, int)> _normalize(String path) => Isolate.run(() {
             ? img.copyResize(im, width: 1280)
             : img.copyResize(im, height: 1280);
       }
-      return (Uint8List.fromList(img.encodeJpg(im, quality: 90)), im.width, im.height);
+      return (
+        Uint8List.fromList(img.encodeJpg(im, quality: 90)),
+        im.width,
+        im.height,
+      );
     });
 
 class PhotoCubit extends Cubit<PhotoState> {
-  PhotoCubit(this._detector, this._classifier, this._info)
-      : super(const PhotoState());
+  PhotoCubit(this._scan, this._settings) : super(const PhotoState());
 
-  final AnimalDetector _detector;
-  final AnimalClassifier _classifier;
-  final AnimalInfoRepository _info;
+  final ScanPredictor _scan;
+  final SettingsRepository _settings;
   final _picker = ImagePicker();
 
   Future<void> pick(ImageSource source) async {
@@ -67,54 +68,66 @@ class PhotoCubit extends Cubit<PhotoState> {
   void reset() => emit(const PhotoState());
 
   Future<void> processFile(String path) async {
+    if (!_settings.isConfigured) {
+      emit(const PhotoState(
+        message: 'Server belum diatur. Ketuk pengaturan untuk mengisi domain.',
+      ));
+      return;
+    }
+
     emit(const PhotoState(loading: true));
     try {
       final (bytes, w, h) = await _normalize(path);
       final file = File(
-          '${Directory.systemTemp.path}/satwalens_${DateTime.now().millisecondsSinceEpoch}.jpg');
+        '${Directory.systemTemp.path}/satwalens_${DateTime.now().millisecondsSinceEpoch}.jpg',
+      );
       await file.writeAsBytes(bytes);
 
-      final objects = await _detector.detectFile(file.path);
-      final full = img.decodeJpg(bytes)!;
+      final response = await _scan.predict(
+        bytes,
+        useYolo: true,
+        fallback: true,
+      );
 
-      final result = <Detection>[];
-      var i = 0;
-      for (final o in objects.take(6)) {
-        i++;
-        final crop = cropRect(full, o.boundingBox);
-        if (crop == null) continue;
-        result.add(_classify(i, o.boundingBox, crop));
-      }
-      // Cadangan (proposal 4.3 poin 2): tidak ada kotak -> klasifikasi seluruh gambar.
-      if (result.isEmpty) {
-        result.add(_classify(
-            0, Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()), full));
+      final deduped = dedupePredictionResults(response.results);
+      final detections = <Detection>[
+        for (var i = 0; i < deduped.length; i++)
+          Detection(
+            id: i + 1,
+            box: deduped[i].bbox,
+            status: deduped[i].isYakin && deduped[i].info != null
+                ? DetectionStatus.recognized
+                : DetectionStatus.notRecognized,
+            rawLabel: deduped[i].label,
+            confidence: deduped[i].confidence,
+            info: deduped[i].info,
+          ),
+      ];
+
+      final hasUnsure = detections.any(
+        (d) => d.status == DetectionStatus.notRecognized,
+      );
+      String? message;
+      if (detections.isEmpty) {
+        message = response.pesan ??
+            'Tidak ada hewan yang terdeteksi. Coba foto lain.';
+      } else if (hasUnsure) {
+        message = 'Sebagian hasil belum yakin. Coba foto dari sudut lain.';
       }
 
       emit(PhotoState(
         imagePath: file.path,
         imageSize: Size(w.toDouble(), h.toDouble()),
-        detections: result,
-        message: objects.isEmpty
-            ? 'Tidak ada objek terdeteksi, seluruh gambar diklasifikasi.'
-            : null,
+        detections: detections,
+        message: message,
       ));
+    } on ApiException catch (e) {
+      emit(PhotoState(message: e.message));
     } catch (e, st) {
       debugPrint('[SatwaLens] photo error: $e\n$st');
-      emit(PhotoState(message: 'Gagal memproses foto: $e'));
+      emit(const PhotoState(
+        message: 'Gagal memproses foto. Coba pilih gambar lain.',
+      ));
     }
-  }
-
-  Detection _classify(int id, Rect box, img.Image crop) {
-    final top = _classifier.top(_classifier.classify(crop));
-    final ok = top.confidence >= AppConfig.confidenceThreshold;
-    return Detection(
-      id: id,
-      box: box,
-      status: ok ? DetectionStatus.recognized : DetectionStatus.notRecognized,
-      rawLabel: ok ? top.label : null,
-      confidence: top.confidence,
-      info: ok ? _info.lookup(top.label) : null,
-    );
   }
 }

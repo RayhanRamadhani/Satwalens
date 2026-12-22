@@ -1,0 +1,170 @@
+{
+  "image": {
+    "width": 736,
+    "height": 736
+  },
+  "yolo_used": true,
+  "threshold": 0.67,
+  "detected": 4,
+  "pesan": null,
+  "results": [
+    {
+      "bbox": [304, 407, 481, 695],
+      "det_conf": 0.6940621733665466,
+      "det_source": "world",
+      "det_class": "animal",
+      "kualitas": {
+        "ukuran": [288, 177],
+        "ketajaman": 2321.8,
+        "kecerahan": 115.2,
+        "masalah": ["baik"]
+      },
+      "top3": [
+        { "label": "dog", "confidence": 0.6937 },
+        { "label": "horse", "confidence": 0.1437 },
+        { "label": "cat", "confidence": 0.0941 }
+      ],
+      "label": "dog",
+      "confidence": 0.6937,
+      "status": "yakin",
+      "info": {
+        "name_id": "Anjing",
+        "emoji": "🐶",
+        "scientific_name": "Canis lupus",
+        "eats_plants": true,
+        "eats_meat": true,
+        "main_food": "Daging & Makanan",
+        "habitat": "Sekitar Rumah",
+        "lifespan": "10 – 14 Tahun",
+        "weight": "5 – 35 Kg",
+        "fun_fact": "Anjing memiliki penciuman yang sangat tajam dan suka menggoyangkan ekornya saat merasa gembira!",
+        "similar": [
+          { "key": "red_fox", "score": 67 },
+          { "key": "badger", "score": 50 },
+          { "key": "chicken", "score": 33 }
+        ],
+        "diet": "Omnivora",
+        "taxonomy": {
+          "class": "Mammalia",
+          "order": "Carnivora",
+          "family": "Canidae",
+          "source": "TreeOfLife-200M"
+        }
+      },
+      "pesan": "Ini Anjing!"
+    },
+    {
+      "bbox": [370, 379, 570, 693],
+      "det_conf": 0.601536214351654,
+      "det_source": "world",
+      "det_class": "animal",
+      "kualitas": {
+        "ukuran": [314, 200],
+        "ketajaman": 2173.7,
+        "kecerahan": 107.6,
+        "masalah": ["baik"]
+      },
+      "top3": [
+        { "label": "dog", "confidence": 0.6692 },
+        { "label": "cow", "confidence": 0.1572 },
+        { "label": "horse", "confidence": 0.1355 }
+      ],
+      "label": "dog",
+      "confidence": 0.6692,
+      "status": "tidak_yakin",
+      "info": null,
+      "pesan": "Aku belum yakin, coba foto dari sudut lain ya."
+    },
+    {
+      "bbox": [250, 503, 335, 680],
+      "det_conf": 0.44987592101097107,
+      "det_source": "world",
+      "det_class": "animal",
+      "kualitas": {
+        "ukuran": [177, 85],
+        "ketajaman": 2681.0,
+        "kecerahan": 109.7,
+        "masalah": ["baik"]
+      },
+      "top3": [
+        { "label": "chicken", "confidence": 0.9992 },
+        { "label": "cow", "confidence": 0.0002 },
+        { "label": "horse", "confidence": 0.0002 }
+      ],
+      "label": "chicken",
+      "confidence": 0.9992,
+      "status": "yakin",
+      "info": {
+        "name_id": "Ayam",
+        "emoji": "🐔",
+        "scientific_name": "Gallus gallus",
+        "eats_plants": true,
+        "eats_meat": true,
+        "main_food": "Biji & Serangga",
+        "habitat": "Peternakan",
+        "lifespan": "5 – 10 Tahun",
+        "weight": "1,5 – 3,5 Kg",
+        "fun_fact": "Ayam suka mengais tanah dengan kakinya untuk mencari biji-bijian dan cacing kecil yang lezat!",
+        "similar": [
+          { "key": "dog", "score": 33 },
+          { "key": "raven", "score": 33 },
+          { "key": "raccoon", "score": 17 }
+        ],
+        "diet": "Omnivora",
+        "taxonomy": {
+          "class": "Aves",
+          "order": "Galliformes",
+          "family": "Phasianidae",
+          "source": "TreeOfLife-200M"
+        }
+      },
+      "pesan": "Ini Ayam!"
+    },
+    {
+      "bbox": [174, 103, 329, 694],
+      "det_conf": 0.270792692899704,
+      "det_source": "coco",
+      "det_class": "horse",
+      "kualitas": {
+        "ukuran": [591, 155],
+        "ketajaman": 2443.9,
+        "kecerahan": 98.3,
+        "masalah": ["baik"]
+      },
+      "top3": [
+        { "label": "cow", "confidence": 0.86 },
+        { "label": "horse", "confidence": 0.0652 },
+        { "label": "dog", "confidence": 0.042 }
+      ],
+      "label": "cow",
+      "confidence": 0.86,
+      "status": "yakin",
+      "info": {
+        "name_id": "Sapi",
+        "emoji": "🐄",
+        "scientific_name": "Bos taurus",
+        "eats_plants": true,
+        "eats_meat": false,
+        "main_food": "Rumput Segar",
+        "habitat": "Padang Rumput",
+        "lifespan": "15 – 20 Tahun",
+        "weight": "400 – 800 Kg",
+        "fun_fact": "Sapi punya empat bagian lambung untuk mencerna rumput dan menghasilkan susu yang sehat untuk anak!",
+        "similar": [
+          { "key": "sheep", "score": 83 },
+          { "key": "african_buffalo", "score": 83 },
+          { "key": "horse", "score": 67 }
+        ],
+        "diet": "Herbivora",
+        "taxonomy": {
+          "class": "Mammalia",
+          "order": "Artiodactyla",
+          "family": "Bovidae",
+          "source": "TreeOfLife-200M"
+        }
+      },
+      "pesan": "Ini Sapi!"
+    }
+  ],
+  "inference_ms": 3553
+}

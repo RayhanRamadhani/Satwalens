@@ -1,18 +1,22 @@
+import 'dart:async';
 import 'dart:ui' show Rect, Size;
 
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:camera/camera.dart';
+import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image/image.dart' as img;
 
 import '../../../../core/config.dart';
 import '../../../../core/image_utils.dart';
-import '../../data/animal_classifier.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/settings/settings_repository.dart';
 import '../../data/animal_detector.dart';
-import '../../data/animal_info_repository.dart';
+import '../../data/scan_remote_data_source.dart';
+import '../../domain/animal_info.dart';
 import '../../domain/detection.dart';
+import '../../domain/prediction.dart';
 
 sealed class LiveScanEvent {
   const LiveScanEvent();
@@ -20,9 +24,38 @@ sealed class LiveScanEvent {
 
 final class FrameReceived extends LiveScanEvent {
   const FrameReceived(this.frame, this.rotationDeg);
+
   final CameraImage frame;
   final int rotationDeg;
 }
+
+final class _UploadFinished extends LiveScanEvent {
+  const _UploadFinished(
+    this.trackId,
+    this.response, {
+    this.error,
+    this.unauthorized = false,
+  });
+
+  final int trackId;
+  final PredictionResponse? response;
+  final String? error;
+  final bool unauthorized;
+}
+
+class CropInput {
+  const CropInput({
+    required this.frame,
+    required this.rotationDeg,
+    required this.box,
+  });
+
+  final CameraImage frame;
+  final int rotationDeg;
+  final Rect box;
+}
+
+typedef CropEncoder = Future<Uint8List?> Function(CropInput input);
 
 class LiveScanState extends Equatable {
   const LiveScanState({
@@ -42,118 +75,317 @@ class LiveScanState extends Equatable {
 }
 
 class _Track {
-  _Track(this.id, this.firstSeen);
+  _Track(this.id, this.firstSeen, this.lastBox, this.trackingId)
+      : lastSeen = firstSeen;
+
   final int id;
   final DateTime firstSeen;
+  DateTime lastSeen;
+  Rect lastBox;
+  int? trackingId;
+
   DateTime lastAttempt = DateTime.fromMillisecondsSinceEpoch(0);
-  final List<List<double>> probs = [];
-  int attempts = 0;
+  int uploadAttempts = 0;
+  int failedRetries = 0;
+
+  bool uploading = false;
+  bool failed = false;
+  bool notRecognized = false;
+  bool permanentlyFailed = false;
+
   String? label;
   double? confidence;
-  bool failed = false;
+  AnimalInfo? info;
+  CancelToken? cancelToken;
 }
 
 class LiveScanBloc extends Bloc<LiveScanEvent, LiveScanState> {
-  LiveScanBloc(this._detector, this._classifier, this._info)
-      : super(const LiveScanState()) {
+  LiveScanBloc(
+    this._detector,
+    this._scan,
+    this._settings, {
+    CropEncoder? cropEncoder,
+    Duration stableDuration = AppConfig.stableDuration,
+  })  : _cropEncoder = cropEncoder ??
+            ((input) => encodeCameraCrop(
+                  input.frame,
+                  input.rotationDeg,
+                  input.box,
+                )),
+        _stableDuration = stableDuration,
+        super(const LiveScanState()) {
     on<FrameReceived>(_onFrame, transformer: droppable());
+    on<_UploadFinished>(_onUploadFinished);
   }
 
-  final AnimalDetector _detector;
-  final AnimalClassifier _classifier;
-  final AnimalInfoRepository _info;
-  final Map<int, _Track> _tracks = {};
+  final FrameDetector _detector;
+  final ScanPredictor _scan;
+  final SettingsRepository _settings;
+  final CropEncoder _cropEncoder;
+  final Duration _stableDuration;
 
-  Future<void> _onFrame(FrameReceived e, Emitter<LiveScanState> emit) async {
+  final Map<int, _Track> _tracks = {};
+  final List<Future<void> Function()> _pendingUploads = [];
+  int _nextId = 1;
+  int _activeUploads = 0;
+  Size _lastImageSize = Size.zero;
+
+  Future<void> _onFrame(
+    FrameReceived e,
+    Emitter<LiveScanState> emit,
+  ) async {
     final sw = Stopwatch()..start();
     try {
-      final input = _detector.toInputImage(e.frame, e.rotationDeg);
-      if (input == null) {
-        emit(const LiveScanState(error: 'Format frame kamera tidak didukung'));
-        return;
-      }
-      final objects = await _detector.detectFrame(input);
+      final objects = await _detector.detectFrame(e.frame, e.rotationDeg);
 
       final swap = e.rotationDeg % 180 != 0;
       final w = e.frame.width.toDouble();
       final h = e.frame.height.toDouble();
-      final upright = swap ? Size(h, w) : Size(w, h);
+      _lastImageSize = swap ? Size(h, w) : Size(w, h);
 
       final now = DateTime.now();
-      final seen = <int>{};
-      final boxes = <int, Rect>{};
-      img.Image? raw;
-      var classifiedThisFrame = false;
-      var n = 0;
+      final touched = <_Track>{};
 
       for (final o in objects) {
-        n++;
-        final id = o.trackingId ?? -n;
-        seen.add(id);
-        final t = _tracks.putIfAbsent(id, () => _Track(id, now));
-        boxes[id] = o.boundingBox;
+        final track = _resolveTrack(o, touched);
+        touched.add(track);
+        track.lastSeen = now;
+        track.lastBox = o.box;
+        track.trackingId = o.trackingId;
 
-        final canTry = !classifiedThisFrame &&
-            t.label == null &&
-            !t.failed &&
-            now.difference(t.firstSeen) >= AppConfig.stableDuration &&
-            now.difference(t.lastAttempt) >= AppConfig.attemptGap;
+        if (track.label != null) continue;
+
+        final canTry = !track.uploading &&
+            !track.permanentlyFailed &&
+            track.label == null &&
+            track.uploadAttempts < AppConfig.maxUnsureAttempts &&
+            now.difference(track.firstSeen) >= _stableDuration &&
+            now.difference(track.lastAttempt) >= AppConfig.attemptGap &&
+            (!track.failed ||
+                now.difference(track.lastAttempt) >= AppConfig.retryGap);
         if (!canTry) continue;
+        if (!_settings.isConfigured) continue;
 
-        raw ??= cameraImageToImage(e.frame);
-        if (raw == null) continue;
-        final crop = cropUpright(raw, e.rotationDeg, o.boundingBox);
-        if (crop == null) continue;
+        track.failed = false;
+        track.notRecognized = false;
+        track.uploading = true;
+        track.uploadAttempts++;
+        track.lastAttempt = now;
 
-        classifiedThisFrame = true;
-        t.lastAttempt = now;
-        t.attempts++;
-        t.probs.add(_classifier.classify(crop));
+        _enqueueUpload(
+          track,
+          CropInput(frame: e.frame, rotationDeg: e.rotationDeg, box: o.box),
+        );
+      }
 
-        // Rata-ratakan probabilitas semua crop pada track yang sama (proposal 4.3 poin 5).
-        final avg = List<double>.filled(t.probs.first.length, 0);
-        for (final p in t.probs) {
-          for (var i = 0; i < p.length; i++) {
-            avg[i] += p[i] / t.probs.length;
-          }
-        }
-        final top = _classifier.top(avg);
-        if (top.confidence >= AppConfig.confidenceThreshold) {
-          t.label = top.label;
-          t.confidence = top.confidence;
-        } else if (t.attempts >= AppConfig.maxAttemptsPerTrack) {
-          t.failed = true;
+      // Batalkan upload yang track-nya sudah lama hilang.
+      for (final t in _tracks.values) {
+        if (t.uploading &&
+            !touched.contains(t) &&
+            now.difference(t.lastSeen) > AppConfig.uploadCancelGrace) {
+          _cancel(t);
         }
       }
 
-      _tracks.removeWhere((id, _) => !seen.contains(id));
+      _tracks.removeWhere((_, t) {
+        final gone = !touched.contains(t) &&
+            now.difference(t.lastSeen) > AppConfig.trackGrace;
+        if (gone) _cancel(t);
+        return gone;
+      });
 
-      final detections = <Detection>[
-        for (final entry in boxes.entries)
-          _toDetection(_tracks[entry.key]!, entry.value),
-      ];
       emit(LiveScanState(
-        detections: detections,
-        imageSize: upright,
+        detections: _detections(),
+        imageSize: _lastImageSize,
         frameMs: sw.elapsedMilliseconds,
       ));
     } catch (err, st) {
       debugPrint('[SatwaLens] frame error: $err\n$st');
-      emit(LiveScanState(error: '$err'));
+      emit(LiveScanState(
+        detections: _detections(),
+        imageSize: _lastImageSize,
+        error: 'Gagal memproses frame. Coba lagi.',
+      ));
     }
   }
 
+  _Track _resolveTrack(DetectedBox o, Set<_Track> touched) {
+    if (o.trackingId != null) {
+      for (final t in _tracks.values) {
+        if (!touched.contains(t) && t.trackingId == o.trackingId) return t;
+      }
+    }
+
+    _Track? best;
+    var bestIou = AppConfig.reassocIou;
+    for (final t in _tracks.values) {
+      if (touched.contains(t)) continue;
+      final iou = _iou(t.lastBox, o.box);
+      if (iou > bestIou) {
+        bestIou = iou;
+        best = t;
+      }
+    }
+    if (best != null) return best;
+
+    final track = _Track(_nextId++, DateTime.now(), o.box, o.trackingId);
+    _tracks[track.id] = track;
+    return track;
+  }
+
+  void _enqueueUpload(_Track track, CropInput input) {
+    _pendingUploads.add(() => _performUpload(track, input));
+    _drainQueue();
+  }
+
+  void _drainQueue() {
+    while (_activeUploads < AppConfig.maxConcurrentUploads &&
+        _pendingUploads.isNotEmpty) {
+      final task = _pendingUploads.removeAt(0);
+      _activeUploads++;
+      unawaited(
+        task().whenComplete(() {
+          _activeUploads--;
+          _drainQueue();
+        }),
+      );
+    }
+  }
+
+  Future<void> _performUpload(_Track track, CropInput input) async {
+    Uint8List? bytes;
+    try {
+      bytes = await _cropEncoder(input);
+    } catch (_) {
+      bytes = null;
+    }
+
+    if (isClosed) return;
+    if (bytes == null || bytes.isEmpty) {
+      add(_UploadFinished(track.id, null, error: 'Crop gagal'));
+      return;
+    }
+
+    final cancelToken = CancelToken();
+    track.cancelToken = cancelToken;
+    try {
+      final response = await _scan.predict(
+        bytes,
+        useYolo: false,
+        fallback: true,
+        cancelToken: cancelToken,
+      );
+      if (!isClosed) add(_UploadFinished(track.id, response));
+    } on DioException catch (e) {
+      if (!isClosed && e.type != DioExceptionType.cancel) {
+        add(_UploadFinished(track.id, null, error: 'Gagal mengunggah. Coba lagi.'));
+      }
+    } on ApiException catch (e) {
+      if (!isClosed) {
+        add(_UploadFinished(
+          track.id,
+          null,
+          error: e.message,
+          unauthorized: e.unauthorized,
+        ));
+      }
+    } catch (_) {
+      if (!isClosed) {
+        add(_UploadFinished(track.id, null, error: 'Gagal mengunggah. Coba lagi.'));
+      }
+    }
+  }
+
+  void _onUploadFinished(
+    _UploadFinished e,
+    Emitter<LiveScanState> emit,
+  ) {
+    final track = _tracks[e.trackId];
+    if (track == null) return;
+    track.uploading = false;
+    track.cancelToken = null;
+
+    if (e.error != null) {
+      track.failed = true;
+      track.failedRetries++;
+      if (track.failedRetries >= 2) track.permanentlyFailed = true;
+    } else {
+      final best = e.response?.bestResult;
+      if (best == null) {
+        track.notRecognized = true;
+      } else {
+        track.confidence = best.confidence;
+        if (best.isYakin && best.info != null) {
+          track.label = best.label;
+          track.info = best.info;
+          track.failed = false;
+          track.notRecognized = false;
+        } else {
+          track.label = null;
+          track.info = null;
+          track.notRecognized = true;
+        }
+      }
+    }
+
+    emit(LiveScanState(
+      detections: _detections(),
+      imageSize: _lastImageSize,
+      frameMs: state.frameMs,
+    ));
+  }
+
+  void _cancel(_Track track) {
+    final token = track.cancelToken;
+    track.cancelToken = null;
+    if (token != null && !token.isCancelled) token.cancel();
+  }
+
+  List<Detection> _detections() => [
+        for (final t in _tracks.values) _toDetection(t, t.lastBox),
+      ];
+
   Detection _toDetection(_Track t, Rect box) {
-    final status = t.label != null
-        ? DetectionStatus.recognized
-        : (t.failed ? DetectionStatus.notRecognized : DetectionStatus.detecting);
+    final DetectionStatus status;
+    if (t.label != null) {
+      status = DetectionStatus.recognized;
+    } else if (t.uploading) {
+      status = DetectionStatus.uploading;
+    } else if (t.failed && t.permanentlyFailed) {
+      status = DetectionStatus.failed;
+    } else if (t.notRecognized) {
+      status = DetectionStatus.notRecognized;
+    } else if (t.failed) {
+      status = DetectionStatus.failed;
+    } else {
+      status = DetectionStatus.detecting;
+    }
+
     return Detection(
       id: t.id,
       box: box,
       status: status,
       rawLabel: t.label,
       confidence: t.confidence,
-      info: t.label == null ? null : _info.lookup(t.label!),
+      info: t.info,
+      trackingId: t.trackingId,
     );
+  }
+
+  double _iou(Rect a, Rect b) {
+    final inter = a.intersect(b);
+    if (inter.width <= 0 || inter.height <= 0) return 0;
+    final interArea = inter.width * inter.height;
+    final union = a.width * a.height + b.width * b.height - interArea;
+    return union <= 0 ? 0 : interArea / union;
+  }
+
+  @override
+  Future<void> close() async {
+    for (final t in _tracks.values) {
+      _cancel(t);
+    }
+    _pendingUploads.clear();
+    return super.close();
   }
 }

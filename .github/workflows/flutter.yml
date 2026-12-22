@@ -1,0 +1,143 @@
+name: Flutter CI/CD
+
+on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "v*"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Analyze, test, and build
+    runs-on: ubuntu-latest
+    outputs:
+      release_version: ${{ steps.release_version.outputs.value }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine release version
+        id: release_version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
+            LATEST_TAG="$(git tag --list 'v[0-9]*' --sort=-version:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)"
+            if [[ -z "$LATEST_TAG" ]]; then
+              CURRENT_VERSION="$(awk '$1 == "version:" { print $2; exit }' pubspec.yaml)"
+              VERSION="${CURRENT_VERSION%%+*}"
+            else
+              BASE_VERSION="${LATEST_TAG#v}"
+              if [[ ! "$BASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                echo "::error::Latest release tag must use vMAJOR.MINOR.PATCH format."
+                exit 1
+              fi
+              IFS='.' read -r MAJOR MINOR PATCH <<< "$BASE_VERSION"
+              VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))"
+            fi
+          else
+            exit 0
+          fi
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Release version must use MAJOR.MINOR.PATCH format."
+            exit 1
+          fi
+
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.10"
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build Android debug APK
+        run: flutter build apk --debug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: satwalens-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish Android release
+    needs: ci
+    if: needs.ci.outputs.release_version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.10"
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Android release APK
+        env:
+          VERSION: ${{ needs.ci.outputs.release_version }}
+        run: |
+          RELEASE_TAG="v${VERSION}"
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]] && \
+            git ls-remote --exit-code --tags origin "refs/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
+            echo "::error::Release tag ${RELEASE_TAG} already exists. Bump the pubspec.yaml version."
+            exit 1
+          fi
+
+          flutter build apk --release \
+            --build-name "$VERSION" \
+            --build-number "$GITHUB_RUN_NUMBER"
+          mv build/app/outputs/flutter-apk/app-release.apk \
+            "build/app/outputs/flutter-apk/satwalens-${RELEASE_TAG}.apk"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.ci.outputs.release_version }}
+        run: |
+          RELEASE_TAG="v${VERSION}"
+          gh release create "$RELEASE_TAG" \
+            "build/app/outputs/flutter-apk/satwalens-${RELEASE_TAG}.apk" \
+            --title "$RELEASE_TAG" \
+            --generate-notes \
+            --target "$GITHUB_SHA"

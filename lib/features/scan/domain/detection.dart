@@ -4,7 +4,13 @@ import 'package:equatable/equatable.dart';
 
 import 'animal_info.dart';
 
-enum DetectionStatus { detecting, recognized, notRecognized }
+enum DetectionStatus {
+  detecting,
+  uploading,
+  recognized,
+  notRecognized,
+  failed,
+}
 
 class Detection extends Equatable {
   const Detection({
@@ -14,6 +20,7 @@ class Detection extends Equatable {
     this.rawLabel,
     this.confidence,
     this.info,
+    this.trackingId,
   });
 
   final int id;
@@ -23,6 +30,16 @@ class Detection extends Equatable {
   final double? confidence;
   final AnimalInfo? info;
 
+  /// ID mentah dari ML Kit (bisa berubah saat objek bergerak).
+  final int? trackingId;
+
   @override
-  List<Object?> get props => [id, box, status, rawLabel, confidence];
+  List<Object?> get props => [
+        id,
+        box,
+        status,
+        rawLabel,
+        confidence,
+        trackingId,
+      ];
 }

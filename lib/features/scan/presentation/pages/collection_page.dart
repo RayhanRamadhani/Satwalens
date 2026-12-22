@@ -193,6 +193,33 @@ class _CollectionPageState extends State<CollectionPage> {
                         confidence: collected.confidence,
                         avatarBg: _avatarBg(animal.key),
                         avatarBorder: _avatarBorder(animal.key),
+                        onDelete: () async {
+                          final confirm = await showDialog<bool>(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              title: Text('Hapus ${animal.nameId}?'),
+                              content: Text(
+                                '${animal.nameId} akan dihapus dari koleksi dan kembali terkunci.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(ctx).pop(false),
+                                  child: const Text('Batal'),
+                                ),
+                                FilledButton(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: AppColors.redText,
+                                  ),
+                                  onPressed: () => Navigator.of(ctx).pop(true),
+                                  child: const Text('Hapus'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirm == true) {
+                            repo.removeFromCollection(animal.key);
+                          }
+                        },
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
@@ -347,6 +374,7 @@ class _UnlockedAnimalCard extends StatelessWidget {
     required this.avatarBg,
     required this.avatarBorder,
     required this.onTap,
+    required this.onDelete,
   });
 
   final AnimalInfo animal;
@@ -354,6 +382,7 @@ class _UnlockedAnimalCard extends StatelessWidget {
   final Color avatarBg;
   final Color avatarBorder;
   final VoidCallback onTap;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -362,78 +391,103 @@ class _UnlockedAnimalCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.borderLight, width: 2.0),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 68,
-                height: 68,
-                decoration: BoxDecoration(
-                  color: avatarBg,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: avatarBorder, width: 1.5),
-                ),
-                child: Center(
-                  child: Text(
-                    animal.emoji,
-                    style: const TextStyle(fontSize: 32),
-                  ),
-                ),
-              ),
+      child: Stack(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppColors.borderLight, width: 2.0),
             ),
-            const Spacer(),
-            Text(
-              animal.nameId,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  height: 22,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: diet.bg,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Center(
-                    child: Text(
-                      '${diet.emoji} ${diet.label}',
-                      style: TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w700,
-                        color: diet.text,
+                Center(
+                  child: Container(
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      color: avatarBg,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: avatarBorder, width: 1.5),
+                    ),
+                    child: Center(
+                      child: Text(
+                        animal.emoji,
+                        style: const TextStyle(fontSize: 32),
                       ),
                     ),
                   ),
                 ),
+                const Spacer(),
                 Text(
-                  '$pct%',
+                  animal.nameId,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 10,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textSecondary,
+                    color: AppColors.textPrimary,
                   ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      height: 22,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      decoration: BoxDecoration(
+                        color: diet.bg,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Center(
+                        child: Text(
+                          '${diet.emoji} ${diet.label}',
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            color: diet.text,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '$pct%',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          Positioned(
+            top: 8,
+            right: 8,
+            child: GestureDetector(
+              onTap: onDelete,
+              child: Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: AppColors.redSoft,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.redBorder),
+                ),
+                child: const Icon(
+                  Icons.delete_outline_rounded,
+                  size: 14,
+                  color: AppColors.redText,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

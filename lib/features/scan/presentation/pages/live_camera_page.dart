@@ -8,13 +8,14 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/di.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../data/animal_info_repository.dart';
+import '../../../bookmark/presentation/cubit/bookmark_cubit.dart';
+import '../../../bookmark/presentation/cubit/bookmark_state.dart';
+import '../../../bookmark/presentation/pages/bookmarks_page.dart';
 import '../../domain/detection.dart';
 import '../bloc/live_scan_bloc.dart';
 import '../bloc/photo_cubit.dart';
 import '../widgets/box_overlay.dart';
 import 'animal_detail_page.dart';
-import 'collection_page.dart';
 
 class LiveCameraPage extends StatefulWidget {
   const LiveCameraPage({super.key});
@@ -31,6 +32,7 @@ class _LiveCameraPageState extends State<LiveCameraPage>
   String? _error;
   late final LiveScanBloc _liveBloc;
   late final PhotoCubit _photoCubit;
+  late final BookmarkCubit _bookmarks;
   late final AnimationController _beamController;
 
   bool _isPhotoMode = false;
@@ -40,7 +42,8 @@ class _LiveCameraPageState extends State<LiveCameraPage>
   void initState() {
     super.initState();
     _liveBloc = LiveScanBloc(sl(), sl(), sl());
-    _photoCubit = PhotoCubit(sl(), sl(), sl());
+    _photoCubit = PhotoCubit(sl(), sl());
+    _bookmarks = sl<BookmarkCubit>()..ensureLoaded();
     _beamController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2200),
@@ -124,9 +127,9 @@ class _LiveCameraPageState extends State<LiveCameraPage>
     );
   }
 
-  void _openCollection() {
+  void _openBookmarks() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const CollectionPage()),
+      MaterialPageRoute(builder: (_) => const BookmarksPage()),
     );
   }
 
@@ -201,7 +204,6 @@ class _LiveCameraPageState extends State<LiveCameraPage>
 
   @override
   Widget build(BuildContext context) {
-    final repo = sl<AnimalInfoRepository>();
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _liveBloc),
@@ -288,11 +290,12 @@ class _LiveCameraPageState extends State<LiveCameraPage>
                                 ],
                               ),
                             ),
-                            // Koleksi Button Puffy
-                            AnimatedBuilder(
-                              animation: repo,
-                              builder: (context, _) => GestureDetector(
-                                onTap: _openCollection,
+                            // Bookmark Button
+                            BlocBuilder<BookmarkCubit, BookmarkState>(
+                              bloc: _bookmarks,
+                              builder: (context, bookmarkState) =>
+                                  GestureDetector(
+                                onTap: _openBookmarks,
                                 child: Container(
                                   height: 44,
                                   padding: const EdgeInsets.only(
@@ -328,7 +331,7 @@ class _LiveCameraPageState extends State<LiveCameraPage>
                                       ),
                                       const SizedBox(width: 6),
                                       const Text(
-                                        'Koleksi',
+                                        'Bookmark',
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
@@ -352,7 +355,7 @@ class _LiveCameraPageState extends State<LiveCameraPage>
                                         ),
                                         child: Center(
                                           child: Text(
-                                            '${repo.collectedCount}',
+                                            '${bookmarkState.items.length}',
                                             style: const TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w700,
@@ -691,11 +694,11 @@ class _FloatingAnimalCard extends StatelessWidget {
         GestureDetector(
           onTap: onOpenDetail,
           child: Container(
-            height: 82,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            height: 76,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               color: AppColors.white.withValues(alpha: 0.95),
-              borderRadius: BorderRadius.circular(41),
+              borderRadius: BorderRadius.circular(38),
               border: Border.all(
                 color: AppColors.greenBorder,
                 width: 2.5,
@@ -712,8 +715,8 @@ class _FloatingAnimalCard extends StatelessWidget {
               children: [
                 // Card Avatar
                 Container(
-                  width: 52,
-                  height: 52,
+                  width: 46,
+                  height: 46,
                   decoration: BoxDecoration(
                     color: AppColors.yellowSoft,
                     shape: BoxShape.circle,
@@ -725,11 +728,11 @@ class _FloatingAnimalCard extends StatelessWidget {
                   child: Center(
                     child: Text(
                       info.emoji,
-                      style: const TextStyle(fontSize: 28),
+                      style: const TextStyle(fontSize: 24),
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 // Name & Tags
                 Expanded(
                   child: Column(
@@ -741,65 +744,72 @@ class _FloatingAnimalCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 17,
+                          fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 5),
-                      Row(
-                        children: [
-                          Container(
-                            height: 24,
-                            padding: const EdgeInsets.symmetric(horizontal: 9),
-                            decoration: BoxDecoration(
-                              color: diet.bg,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: diet.border),
-                            ),
-                            child: Center(
-                              child: Text(
-                                '${diet.emoji} ${diet.label}',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: diet.text,
+                      const SizedBox(height: 4),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              height: 22,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 7),
+                              decoration: BoxDecoration(
+                                color: diet.bg,
+                                borderRadius: BorderRadius.circular(11),
+                                border: Border.all(color: diet.border),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '${diet.emoji} ${diet.label}',
+                                  style: TextStyle(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: diet.text,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          Container(
-                            height: 24,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceMuted,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Center(
-                              child: Text(
-                                '$pct% Cocok',
-                                style: const TextStyle(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textSlate,
+                            const SizedBox(width: 4),
+                            Container(
+                              height: 22,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 7),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceMuted,
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '$pct% Cocok',
+                                  style: const TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textSlate,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 // CTA Detail Button
                 Container(
-                  width: 62,
-                  height: 46,
+                  width: 56,
+                  height: 40,
                   decoration: BoxDecoration(
                     color: AppColors.green,
-                    borderRadius: BorderRadius.circular(23),
+                    borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: AppColors.greenDark,
                       width: 1.5,
@@ -809,7 +819,7 @@ class _FloatingAnimalCard extends StatelessWidget {
                     child: Text(
                       'Buka ➔',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 10.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.white,
                       ),

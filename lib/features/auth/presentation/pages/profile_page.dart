@@ -10,7 +10,6 @@ import '../../../bookmark/presentation/cubit/bookmark_state.dart';
 import '../../../bookmark/presentation/pages/bookmarks_page.dart';
 import '../../../scan/presentation/pages/animal_detail_page.dart';
 import '../../../scan/presentation/pages/live_camera_page.dart';
-import '../../../scan/presentation/widgets/api_settings_fab.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 
@@ -102,16 +101,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                     ),
                   ),
-                  IconButton(
-                    tooltip: 'Pengaturan server',
-                    onPressed: () => showApiSettingsDialog(context),
-                    style: IconButton.styleFrom(
-                      foregroundColor: AppColors.textSlate,
-                      backgroundColor: AppColors.surfaceMuted,
-                    ),
-                    icon: const Icon(Icons.settings_rounded),
-                  ),
-                  const SizedBox(width: 6),
                   IconButton(
                     tooltip: 'Keluar',
                     onPressed: _logout,

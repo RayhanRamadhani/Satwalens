@@ -1,6 +1,9 @@
 class AppConfig {
   static const animalsAsset = 'assets/animals.json';
 
+  /// Base URL backend produksi (Railway). Endpoint di-fix di sini.
+  static const apiBaseUrl = 'https://satwalensbe-production.up.railway.app';
+
   static const stableDuration = Duration(milliseconds: 300);
   static const attemptGap = Duration(milliseconds: 200);
   static const maxAttemptsPerTrack = 5;

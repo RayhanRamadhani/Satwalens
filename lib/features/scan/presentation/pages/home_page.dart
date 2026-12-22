@@ -7,7 +7,6 @@ import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../auth/presentation/pages/profile_page.dart';
 import '../../../bookmark/presentation/pages/bookmarks_page.dart';
 import '../../../history/presentation/pages/history_page.dart';
-import '../widgets/api_settings_fab.dart';
 import 'live_camera_page.dart';
 import 'photo_page.dart';
 
@@ -24,7 +23,6 @@ class HomePage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.creamBg,
-      floatingActionButton: const ApiSettingsFab(),
       appBar: AppBar(
         title: const Text('SatwaLens'),
         actions: [
@@ -38,7 +36,7 @@ class HomePage extends StatelessWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
           Text(
             'Halo, $name!',
@@ -101,13 +99,6 @@ class HomePage extends StatelessWidget {
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const HistoryPage()),
             ),
-          ),
-          const SizedBox(height: 8),
-          _MenuRow(
-            icon: Icons.settings_rounded,
-            color: AppColors.textSlate,
-            title: 'Pengaturan Server',
-            onTap: () => showApiSettingsDialog(context),
           ),
         ],
       ),

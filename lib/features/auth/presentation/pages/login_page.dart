@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../scan/presentation/widgets/api_settings_fab.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import '../widgets/auth_widgets.dart';
@@ -83,23 +82,6 @@ class _LoginPageState extends State<LoginPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: IconButton(
-                            tooltip: 'Pengaturan server',
-                            onPressed: _submitting
-                                ? null
-                                : () => showApiSettingsDialog(context),
-                            style: IconButton.styleFrom(
-                              foregroundColor: AppColors.textSlate,
-                              backgroundColor: AppColors.white,
-                              side: const BorderSide(
-                                color: AppColors.borderLight,
-                              ),
-                            ),
-                            icon: const Icon(Icons.settings_outlined),
-                          ),
-                        ),
                         AuthBrand(compact: compact),
                         SizedBox(height: compact ? 12 : 36),
                         const Text(

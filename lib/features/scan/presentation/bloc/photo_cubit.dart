@@ -70,7 +70,7 @@ class PhotoCubit extends Cubit<PhotoState> {
   Future<void> processFile(String path) async {
     if (!_settings.isConfigured) {
       emit(const PhotoState(
-        message: 'Server belum diatur. Ketuk pengaturan untuk mengisi domain.',
+        message: 'Server belum dikonfigurasi.',
       ));
       return;
     }

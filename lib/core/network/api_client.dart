@@ -19,7 +19,7 @@ class ApiException implements Exception {
   final int? statusCode;
 
   static const unconfigured = ApiException(
-    'Server belum diatur. Ketuk pengaturan untuk mengisi domain.',
+    'Server belum dikonfigurasi.',
     needsSetup: true,
   );
 
@@ -248,7 +248,7 @@ class ApiClient {
     } catch (_) {
       return const ConnectionTestResult(
         ok: false,
-        message: 'Server tidak terjangkau, cek domain/tunnel.',
+        message: 'Server tidak terjangkau. Periksa koneksi lalu coba lagi.',
       );
     }
   }

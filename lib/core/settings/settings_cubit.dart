@@ -26,7 +26,7 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   Future<void> reset() async {
     await _repository.clear();
-    emit(const SettingsState());
+    emit(SettingsState(baseUrl: _repository.baseUrl));
     await onChanged?.call();
   }
 

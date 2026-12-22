@@ -1,13 +1,13 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Sumber kebenaran domain server. Dibaca oleh [ApiClient] pada setiap request
-/// supaya perubahan langsung berlaku tanpa restart.
+import '../config.dart';
+
+/// Sumber kebenaran domain server. Base URL sudah di-fix ke endpoint produksi
+/// di [AppConfig.apiBaseUrl] sehingga tidak perlu pengaturan dari pengguna.
 ///
-/// API key tidak lagi disimpan di sini. Autentikasi memakai JWT Bearer token
-/// yang dikelola [TokenStorage].
+/// Autentikasi memakai JWT Bearer token yang dikelola [TokenStorage].
 class SettingsRepository {
-  SettingsRepository({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage();
+  SettingsRepository({FlutterSecureStorage? storage}) : _storage = storage;
 
   /// Untuk unit test tanpa plugin secure storage.
   SettingsRepository.memory({String baseUrl = ''})
@@ -18,20 +18,21 @@ class SettingsRepository {
 
   final FlutterSecureStorage? _storage;
 
-  String _baseUrl = '';
+  String _baseUrl = AppConfig.apiBaseUrl;
 
   String get baseUrl => _baseUrl;
   bool get isConfigured => _baseUrl.isNotEmpty;
 
   Future<void> load() async {
+    // Selalu pakai endpoint tetap; buang domain lama yang mungkin tersimpan
+    // dari versi sebelumnya (mis. URL tunnel/localhost).
+    _baseUrl = AppConfig.apiBaseUrl;
     final storage = _storage;
     if (storage == null) return;
     try {
-      _baseUrl = await storage.read(key: _baseUrlKey) ?? '';
+      await storage.delete(key: _baseUrlKey);
     } catch (_) {
-      // Jangan crash saat secure storage tidak tersedia. Pengguna diminta
-      // mengatur domain lagi.
-      _baseUrl = '';
+      // Abaikan bila secure storage tidak tersedia.
     }
   }
 
@@ -41,13 +42,13 @@ class SettingsRepository {
   }
 
   Future<void> clear() async {
-    _baseUrl = '';
+    _baseUrl = AppConfig.apiBaseUrl;
     final storage = _storage;
     if (storage == null) return;
     try {
       await storage.delete(key: _baseUrlKey);
     } catch (_) {
-      // State di memori sudah kosong.
+      // State di memori sudah kembali ke default.
     }
   }
 
